@@ -64,11 +64,13 @@ class ServicioController extends Controller
 
         return view('organizacion.servicios.index', [
             'activeDependencies' => $dependencies->where('activo', true)->values(),
+            'canCreateServices' => $this->canCreateServicesForDependency($request, $dependencia),
             'canManageCatalogs' => $request->user()?->puedeModificarModuloEstructuraOrganizacional() ?? false,
             'dependencies' => $dependencies,
             'estamentos' => Estamento::query()->orderBy('nombre')->get(['id_estamento', 'nombre']),
             'serviceEstamentosEnabled' => $serviceEstamentosEnabled,
             'selectedDependency' => $dependencia,
+            'selectedDependencyLocked' => $request->user()?->isLiderDependencia() ?? false,
             'selectedProcess' => $dependencia->proceso,
             'services' => $services,
         ]);
@@ -86,16 +88,27 @@ class ServicioController extends Controller
             return (int) $user->id_proceso === (int) $dependencia->id_proceso;
         }
 
-        return $user->puedeAccederModuloEstructuraOrganizacional();
+        if ($user->isLiderDependencia()) {
+            return (int) $user->id_dependencia === (int) $dependencia->id_dependencia;
+        }
+
+        return $user->isAdmin() || $user->isAdmin20() || $user->isAdminSede();
     }
 
     public function store(Request $request): RedirectResponse
     {
-        abort_unless($request->user()?->puedeModificarModuloEstructuraOrganizacional(), 403);
+        abort_unless($request->user()?->puedeCrearServicios(), 403);
 
         $validator = $this->validator($request);
 
         if ($validator->fails()) {
+            if (($request->user()?->isLiderProceso() || $request->user()?->isLiderDependencia())) {
+                return $this->leaderServiceRedirect($request)
+                    ->withErrors($validator, 'createService')
+                    ->withInput()
+                    ->with('open_create_service', true);
+            }
+
             return $this->serviceRedirect(
                 $request,
                 $this->normalizeId($request->input('id_dependencia')),
@@ -272,7 +285,7 @@ class ServicioController extends Controller
             'activo' => ['nullable', 'boolean'],
         ]);
 
-        $validator->after(function (ValidationValidator $validator) use ($service, $targetDependencyId, $targetActive): void {
+        $validator->after(function (ValidationValidator $validator) use ($request, $service, $targetDependencyId, $targetActive): void {
             $dependency = Dependencia::query()
                 ->with('proceso:id_proceso,activo')
                 ->find($targetDependencyId);
@@ -293,6 +306,10 @@ class ServicioController extends Controller
 
             if (! $dependency->proceso?->activo && $isChangingDependency) {
                 $validator->errors()->add('id_dependencia', 'Solo puedes asociar servicios a dependencias con proceso activo.');
+            }
+
+            if (! $service && ! $this->canCreateServicesForDependency($request, $dependency)) {
+                $validator->errors()->add('id_dependencia', 'Solo puedes crear servicios para dependencias de tu proceso asignado.');
             }
 
             if ($targetActive && (! $dependency->activo || ! $dependency->proceso?->activo)) {
@@ -316,6 +333,25 @@ class ServicioController extends Controller
             'nombre' => trim((string) $request->input('nombre')),
             'activo' => $this->targetActiveValue($request, $service?->activo ?? true),
         ];
+    }
+
+    private function canCreateServicesForDependency(Request $request, Dependencia $dependencia): bool
+    {
+        $user = $request->user();
+
+        if (! $user) {
+            return false;
+        }
+
+        if ($user->puedeModificarModuloEstructuraOrganizacional()) {
+            return true;
+        }
+
+        if ($user->isLiderDependencia()) {
+            return (int) $user->id_dependencia === (int) $dependencia->id_dependencia;
+        }
+
+        return $user->isLiderProceso() && (int) $user->id_proceso === (int) $dependencia->id_proceso;
     }
 
     /**
@@ -396,5 +432,59 @@ class ServicioController extends Controller
     private function serviceEstamentosEnabled(): bool
     {
         return Schema::hasTable('servicio_estamento');
+    }
+
+    private function leaderServiceRedirect(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        if (! $user) {
+            return $this->serviceRedirect(
+                $request,
+                $this->normalizeId($request->input('id_dependencia')),
+                $this->normalizeId($request->input('redirect_proceso'))
+            );
+        }
+
+        if ($user->isLiderDependencia() && $user->id_dependencia) {
+            return redirect()->route('process-dependency.dependencies.services', [
+                'dependencia' => (int) $user->id_dependencia,
+            ]);
+        }
+
+        if (! $user->isLiderProceso() || ! $user->id_proceso) {
+            return $this->serviceRedirect(
+                $request,
+                $this->normalizeId($request->input('id_dependencia')),
+                $this->normalizeId($request->input('redirect_proceso'))
+            );
+        }
+
+        $assignedProcessId = (int) $user->id_proceso;
+        $candidateDependencyIds = [
+            $this->normalizeId($request->input('redirect_dependencia')),
+            $this->normalizeId($request->input('id_dependencia')),
+        ];
+
+        foreach ($candidateDependencyIds as $candidateDependencyId) {
+            if ($candidateDependencyId === null) {
+                continue;
+            }
+
+            $dependencyBelongsToAssignedProcess = Dependencia::query()
+                ->where('id_dependencia', $candidateDependencyId)
+                ->where('id_proceso', $assignedProcessId)
+                ->exists();
+
+            if ($dependencyBelongsToAssignedProcess) {
+                return redirect()->route('process-dependency.dependencies.services', [
+                    'dependencia' => $candidateDependencyId,
+                ]);
+            }
+        }
+
+        return redirect()->route('process-dependency.processes.dependencies', [
+            'proceso' => $assignedProcessId,
+        ]);
     }
 }

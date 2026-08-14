@@ -1,8 +1,14 @@
 @php
+    $currentUser = auth()->user();
     $createServiceErrors = $errors->getBag('createService');
     $updateServiceErrors = $errors->getBag('updateService');
+    $canCreateServices = ($canCreateServices ?? false) || $canManageCatalogs;
     $openEditService = session('open_edit_service');
+    $selectedDependencyLocked = $selectedDependencyLocked ?? false;
     $allEstamentoIds = $estamentos->pluck('id_estamento')->map(fn ($id) => (int) $id)->all();
+    $backToDependenciesRoute = $currentUser?->isLiderDependencia()
+        ? route('process-dependency.index')
+        : route('process-dependency.processes.dependencies', ['proceso' => $selectedProcess->id_proceso]);
 @endphp
 
 <x-app-layout>
@@ -19,7 +25,7 @@
         >
             <x-slot:actions>
                 <a
-                    href="{{ route('process-dependency.processes.dependencies', ['proceso' => $selectedProcess->id_proceso]) }}"
+                    href="{{ $backToDependenciesRoute }}"
                     class="ms-btn ms-btn-secondary"
                 >
                     Volver a dependencias
@@ -46,7 +52,7 @@
                     <p>Mantiene las operaciones de creacion, edicion y control de estado para cada servicio.</p>
                 </div>
 
-                @if ($canManageCatalogs)
+                @if ($canCreateServices)
                     <div class="ms-form-actions" style="margin-top: 1rem;">
                         <button type="button" class="ms-btn ms-btn-primary" x-on:click="createServiceOpen = true">
                             Crear servicio
@@ -138,7 +144,7 @@
             </section>
         </div>
 
-        @if ($canManageCatalogs)
+        @if ($canCreateServices)
         <div
             x-show="createServiceOpen"
             x-on:click.self="createServiceOpen = false"
@@ -190,22 +196,29 @@
 
                         <div class="md:col-span-2">
                             <label for="create_service_dependency" class="block text-sm font-semibold text-slate-700">Dependencia</label>
-                            <select
-                                id="create_service_dependency"
-                                name="id_dependencia"
-                                class="mt-2 block w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm"
-                                required
-                            >
-                                <option value="">Seleccione una dependencia</option>
-                                @foreach ($activeDependencies as $dependency)
-                                    <option
-                                        value="{{ $dependency->id_dependencia }}"
-                                        @selected((string) old('id_dependencia', $selectedDependency->id_dependencia) === (string) $dependency->id_dependencia)
-                                    >
-                                        {{ $dependency->nombre }}
-                                    </option>
-                                @endforeach
-                            </select>
+                            @if ($selectedDependencyLocked)
+                                <input type="hidden" name="id_dependencia" value="{{ $selectedDependency->id_dependencia }}">
+                                <div class="mt-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700">
+                                    {{ $selectedDependency->nombre }}
+                                </div>
+                            @else
+                                <select
+                                    id="create_service_dependency"
+                                    name="id_dependencia"
+                                    class="mt-2 block w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm"
+                                    required
+                                >
+                                    <option value="">Seleccione una dependencia</option>
+                                    @foreach ($activeDependencies as $dependency)
+                                        <option
+                                            value="{{ $dependency->id_dependencia }}"
+                                            @selected((string) old('id_dependencia', $selectedDependency->id_dependencia) === (string) $dependency->id_dependencia)
+                                        >
+                                            {{ $dependency->nombre }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            @endif
                         </div>
 
                         <div class="flex items-center gap-3">

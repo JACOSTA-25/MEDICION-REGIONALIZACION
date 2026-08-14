@@ -192,7 +192,11 @@ class User extends Authenticatable
 
     public function puedeAccederModuloEstructuraOrganizacional(): bool
     {
-        return $this->isAdmin() || $this->isAdmin20() || $this->isAdminSede() || $this->isLiderProceso();
+        return $this->isAdmin()
+            || $this->isAdmin20()
+            || $this->isAdminSede()
+            || $this->isLiderProceso()
+            || $this->isLiderDependencia();
     }
 
     public function puedeModificarModuloEstructuraOrganizacional(): bool
@@ -203,6 +207,14 @@ class User extends Authenticatable
     public function puedeCrearDependencias(): bool
     {
         return $this->isAdmin() || $this->isAdminSede() || $this->isLiderProceso();
+    }
+
+    public function puedeCrearServicios(): bool
+    {
+        return $this->isAdmin()
+            || $this->isAdminSede()
+            || $this->isLiderProceso()
+            || $this->isLiderDependencia();
     }
 
     public function puedeAccederModuloEstadisticas(): bool

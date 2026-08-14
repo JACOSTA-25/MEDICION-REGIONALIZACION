@@ -39,6 +39,15 @@ class ProcesoController extends Controller
             return redirect()->route('process-dependency.processes.dependencies', $assignedProcess);
         }
 
+        if ($user?->isLiderDependencia()) {
+            $assignedDependency = Dependencia::query()->find($user->id_dependencia);
+
+            abort_unless($assignedDependency !== null, 403);
+            abort_unless($this->sedeService->canAccess($user, (int) $assignedDependency->id_sede), 403);
+
+            return redirect()->route('process-dependency.dependencies.services', $assignedDependency);
+        }
+
         $selectedSedeId = $this->selectedSedeId($request);
         $processes = Proceso::query()
             ->forSede($selectedSedeId)

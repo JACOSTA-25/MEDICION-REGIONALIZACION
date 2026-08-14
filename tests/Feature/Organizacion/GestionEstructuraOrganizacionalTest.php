@@ -40,7 +40,17 @@ class GestionEstructuraOrganizacionalTest extends TestCase
             'id_sede' => Sede::ID_MAICAO,
             'id_proceso' => $leaderProcessProcess->id_proceso,
         ]);
-        $leaderDependency = User::factory()->create(['rol' => User::ROLE_LIDER_DEPENDENCIA]);
+        $leaderDependencyDependency = Dependencia::query()->create([
+            'id_proceso' => $leaderProcessProcess->id_proceso,
+            'nombre' => 'Dependencia Lider Asignada',
+            'activo' => true,
+        ]);
+        $leaderDependency = User::factory()->create([
+            'rol' => User::ROLE_LIDER_DEPENDENCIA,
+            'id_sede' => Sede::ID_MAICAO,
+            'id_proceso' => $leaderProcessProcess->id_proceso,
+            'id_dependencia' => $leaderDependencyDependency->id_dependencia,
+        ]);
 
         $this->actingAs($admin)
             ->get(route('process-dependency.index'))
@@ -78,8 +88,8 @@ class GestionEstructuraOrganizacionalTest extends TestCase
             ->assertRedirect(route('process-dependency.processes.dependencies', $leaderProcessProcess));
 
         $this->actingAs($leaderDependency)
-            ->getJson(route('process-dependency.index'))
-            ->assertForbidden();
+            ->get(route('process-dependency.index'))
+            ->assertRedirect(route('process-dependency.dependencies.services', $leaderDependencyDependency));
     }
 
     public function test_process_leader_can_create_dependency_only_for_assigned_process(): void
@@ -339,6 +349,166 @@ class GestionEstructuraOrganizacionalTest extends TestCase
             'entity_type' => 'servicio',
             'entity_id' => $service->id_servicio,
             'user_id' => $admin->id,
+        ]);
+    }
+
+    public function test_process_leader_can_create_service_only_for_dependencies_in_assigned_process(): void
+    {
+        $this->seed(EstamentoSeeder::class);
+
+        $assignedProcess = Proceso::query()->create([
+            'id_sede' => Sede::ID_MAICAO,
+            'nombre' => 'Proceso Lider Servicios',
+            'activo' => true,
+        ]);
+        $otherProcess = Proceso::query()->create([
+            'id_sede' => Sede::ID_MAICAO,
+            'nombre' => 'Proceso Ajeno Servicios',
+            'activo' => true,
+        ]);
+        $assignedDependency = Dependencia::query()->create([
+            'id_proceso' => $assignedProcess->id_proceso,
+            'nombre' => 'Dependencia Asignada',
+            'activo' => true,
+        ]);
+        $otherDependency = Dependencia::query()->create([
+            'id_proceso' => $otherProcess->id_proceso,
+            'nombre' => 'Dependencia Ajena',
+            'activo' => true,
+        ]);
+        $leaderProcess = User::factory()->create([
+            'rol' => User::ROLE_LIDER_PROCESO,
+            'id_sede' => Sede::ID_MAICAO,
+            'id_proceso' => $assignedProcess->id_proceso,
+        ]);
+
+        $this->actingAs($leaderProcess)
+            ->get(route('process-dependency.dependencies.services', $assignedDependency))
+            ->assertOk()
+            ->assertSee('Crear servicio')
+            ->assertDontSee('Editar servicio');
+
+        $this->actingAs($leaderProcess)
+            ->post(route('process-dependency.services.store'), [
+                'id_dependencia' => $assignedDependency->id_dependencia,
+                'nombre' => 'Servicio creado por lider',
+                'activo' => '1',
+                'sync_estamentos' => '1',
+                'redirect_proceso' => $assignedProcess->id_proceso,
+                'redirect_dependencia' => $assignedDependency->id_dependencia,
+            ])
+            ->assertRedirect(route('process-dependency.dependencies.services', $assignedDependency))
+            ->assertSessionHas('catalog_status', 'Servicio creado correctamente.');
+
+        $this->assertDatabaseHas('servicio', [
+            'id_dependencia' => $assignedDependency->id_dependencia,
+            'nombre' => 'Servicio creado por lider',
+            'activo' => true,
+        ]);
+
+        $this->actingAs($leaderProcess)
+            ->from(route('process-dependency.dependencies.services', $assignedDependency))
+            ->post(route('process-dependency.services.store'), [
+                'id_dependencia' => $otherDependency->id_dependencia,
+                'nombre' => 'Servicio fuera de alcance',
+                'activo' => '1',
+                'sync_estamentos' => '1',
+                'redirect_proceso' => $assignedProcess->id_proceso,
+                'redirect_dependencia' => $assignedDependency->id_dependencia,
+            ])
+            ->assertRedirect(route('process-dependency.dependencies.services', $assignedDependency))
+            ->assertSessionHasErrorsIn('createService', ['id_dependencia']);
+
+        $this->assertDatabaseMissing('servicio', [
+            'id_dependencia' => $otherDependency->id_dependencia,
+            'nombre' => 'Servicio fuera de alcance',
+        ]);
+    }
+
+    public function test_dependency_leader_can_create_service_only_for_its_assigned_dependency(): void
+    {
+        $this->seed(EstamentoSeeder::class);
+
+        $assignedProcess = Proceso::query()->create([
+            'id_sede' => Sede::ID_MAICAO,
+            'nombre' => 'Proceso Lider Dependencia',
+            'activo' => true,
+        ]);
+        $assignedDependency = Dependencia::query()->create([
+            'id_proceso' => $assignedProcess->id_proceso,
+            'nombre' => 'Dependencia Lider Dependencia',
+            'activo' => true,
+        ]);
+        $otherDependency = Dependencia::query()->create([
+            'id_proceso' => $assignedProcess->id_proceso,
+            'nombre' => 'Dependencia Misma Ruta Ajena',
+            'activo' => true,
+        ]);
+        $otherProcess = Proceso::query()->create([
+            'id_sede' => Sede::ID_MAICAO,
+            'nombre' => 'Proceso Ajeno Dependencia',
+            'activo' => true,
+        ]);
+        $otherProcessDependency = Dependencia::query()->create([
+            'id_proceso' => $otherProcess->id_proceso,
+            'nombre' => 'Dependencia Proceso Ajeno',
+            'activo' => true,
+        ]);
+        $leaderDependency = User::factory()->create([
+            'rol' => User::ROLE_LIDER_DEPENDENCIA,
+            'id_sede' => Sede::ID_MAICAO,
+            'id_proceso' => $assignedProcess->id_proceso,
+            'id_dependencia' => $assignedDependency->id_dependencia,
+        ]);
+
+        $this->actingAs($leaderDependency)
+            ->get(route('process-dependency.dependencies.services', $assignedDependency))
+            ->assertOk()
+            ->assertSee('Crear servicio')
+            ->assertDontSee('Editar servicio');
+
+        $this->actingAs($leaderDependency)
+            ->get(route('process-dependency.dependencies.services', $otherDependency))
+            ->assertForbidden();
+
+        $this->actingAs($leaderDependency)
+            ->get(route('process-dependency.dependencies.services', $otherProcessDependency))
+            ->assertForbidden();
+
+        $this->actingAs($leaderDependency)
+            ->post(route('process-dependency.services.store'), [
+                'id_dependencia' => $assignedDependency->id_dependencia,
+                'nombre' => 'Servicio creado por lider de dependencia',
+                'activo' => '1',
+                'sync_estamentos' => '1',
+                'redirect_proceso' => $assignedProcess->id_proceso,
+                'redirect_dependencia' => $assignedDependency->id_dependencia,
+            ])
+            ->assertRedirect(route('process-dependency.dependencies.services', $assignedDependency))
+            ->assertSessionHas('catalog_status', 'Servicio creado correctamente.');
+
+        $this->assertDatabaseHas('servicio', [
+            'id_dependencia' => $assignedDependency->id_dependencia,
+            'nombre' => 'Servicio creado por lider de dependencia',
+            'activo' => true,
+        ]);
+
+        $this->actingAs($leaderDependency)
+            ->from(route('process-dependency.dependencies.services', $assignedDependency))
+            ->post(route('process-dependency.services.store'), [
+                'id_dependencia' => $otherDependency->id_dependencia,
+                'nombre' => 'Servicio fuera de dependencia asignada',
+                'activo' => '1',
+                'sync_estamentos' => '1',
+                'redirect_proceso' => $assignedProcess->id_proceso,
+                'redirect_dependencia' => $assignedDependency->id_dependencia,
+            ])
+            ->assertRedirect(route('process-dependency.dependencies.services', $assignedDependency))
+            ->assertSessionHasErrorsIn('createService', ['id_dependencia']);
+
+        $this->assertDatabaseMissing('servicio', [
+            'id_dependencia' => $otherDependency->id_dependencia,
+            'nombre' => 'Servicio fuera de dependencia asignada',
         ]);
     }
 
