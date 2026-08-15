@@ -386,7 +386,7 @@ class GestionEstructuraOrganizacionalTest extends TestCase
             ->get(route('process-dependency.dependencies.services', $assignedDependency))
             ->assertOk()
             ->assertSee('Crear servicio')
-            ->assertDontSee('Editar servicio');
+            ->assertDontSee('Acciones');
 
         $this->actingAs($leaderProcess)
             ->post(route('process-dependency.services.store'), [
@@ -465,7 +465,7 @@ class GestionEstructuraOrganizacionalTest extends TestCase
             ->get(route('process-dependency.dependencies.services', $assignedDependency))
             ->assertOk()
             ->assertSee('Crear servicio')
-            ->assertDontSee('Editar servicio');
+            ->assertSee('Acciones');
 
         $this->actingAs($leaderDependency)
             ->get(route('process-dependency.dependencies.services', $otherDependency))
@@ -509,6 +509,88 @@ class GestionEstructuraOrganizacionalTest extends TestCase
         $this->assertDatabaseMissing('servicio', [
             'id_dependencia' => $otherDependency->id_dependencia,
             'nombre' => 'Servicio fuera de dependencia asignada',
+        ]);
+    }
+
+    public function test_dependency_leader_can_update_service_name_and_authorized_estamentos(): void
+    {
+        $this->seed(EstamentoSeeder::class);
+
+        $process = Proceso::query()->create([
+            'id_sede' => Sede::ID_MAICAO,
+            'nombre' => 'Proceso Actualizacion Lider Dependencia',
+            'activo' => true,
+        ]);
+        $dependency = Dependencia::query()->create([
+            'id_proceso' => $process->id_proceso,
+            'nombre' => 'Dependencia Actualizacion Lider',
+            'activo' => true,
+        ]);
+        $otherDependency = Dependencia::query()->create([
+            'id_proceso' => $process->id_proceso,
+            'nombre' => 'Dependencia Alterna',
+            'activo' => true,
+        ]);
+        $service = Servicio::query()->create([
+            'id_dependencia' => $dependency->id_dependencia,
+            'nombre' => 'Servicio Original Lider',
+            'activo' => true,
+        ]);
+        $leaderDependency = User::factory()->create([
+            'rol' => User::ROLE_LIDER_DEPENDENCIA,
+            'id_sede' => Sede::ID_MAICAO,
+            'id_proceso' => $process->id_proceso,
+            'id_dependencia' => $dependency->id_dependencia,
+        ]);
+        $estudiante = Estamento::query()->where('nombre', 'Estudiante')->firstOrFail();
+        $docente = Estamento::query()->where('nombre', 'Docente')->firstOrFail();
+
+        $this->actingAs($leaderDependency)
+            ->put(route('process-dependency.services.update', $service), [
+                'id_dependencia' => $dependency->id_dependencia,
+                'nombre' => 'Servicio Editado por Lider',
+                'sync_estamentos' => '1',
+                'id_estamentos' => [$docente->id_estamento],
+                'redirect_proceso' => $process->id_proceso,
+                'redirect_dependencia' => $dependency->id_dependencia,
+            ])
+            ->assertRedirect(route('process-dependency.dependencies.services', $dependency))
+            ->assertSessionHas('catalog_status', 'Servicio actualizado correctamente.');
+
+        $this->assertDatabaseHas('servicio', [
+            'id_servicio' => $service->id_servicio,
+            'id_dependencia' => $dependency->id_dependencia,
+            'nombre' => 'Servicio Editado por Lider',
+            'activo' => true,
+        ]);
+
+        $this->assertDatabaseHas('servicio_estamento', [
+            'id_servicio' => $service->id_servicio,
+            'id_estamento' => $docente->id_estamento,
+        ]);
+
+        $this->assertDatabaseMissing('servicio_estamento', [
+            'id_servicio' => $service->id_servicio,
+            'id_estamento' => $estudiante->id_estamento,
+        ]);
+
+        $this->actingAs($leaderDependency)
+            ->from(route('process-dependency.dependencies.services', $dependency))
+            ->put(route('process-dependency.services.update', $service), [
+                'id_dependencia' => $otherDependency->id_dependencia,
+                'nombre' => 'Intento mover servicio',
+                'sync_estamentos' => '1',
+                'id_estamentos' => [$docente->id_estamento],
+                'redirect_proceso' => $process->id_proceso,
+                'redirect_dependencia' => $dependency->id_dependencia,
+            ])
+            ->assertRedirect(route('process-dependency.dependencies.services', $dependency))
+            ->assertSessionHasErrorsIn('updateService', ['id_dependencia']);
+
+        $this->assertDatabaseHas('servicio', [
+            'id_servicio' => $service->id_servicio,
+            'id_dependencia' => $dependency->id_dependencia,
+            'nombre' => 'Servicio Editado por Lider',
         ]);
     }
 

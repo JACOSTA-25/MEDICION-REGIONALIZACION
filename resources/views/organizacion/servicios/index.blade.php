@@ -3,6 +3,7 @@
     $createServiceErrors = $errors->getBag('createService');
     $updateServiceErrors = $errors->getBag('updateService');
     $canCreateServices = ($canCreateServices ?? false) || $canManageCatalogs;
+    $canEditServices = ($canEditServices ?? false) || $canManageCatalogs;
     $openEditService = session('open_edit_service');
     $selectedDependencyLocked = $selectedDependencyLocked ?? false;
     $allEstamentoIds = $estamentos->pluck('id_estamento')->map(fn ($id) => (int) $id)->all();
@@ -68,7 +69,7 @@
                                 <th>Estamentos habilitados</th>
                                 <th>Respuestas</th>
                                 <th>Estado</th>
-                                @if ($canManageCatalogs)
+                                @if ($canEditServices)
                                     <th>Acciones</th>
                                 @endif
                             </tr>
@@ -86,7 +87,7 @@
                                     </td>
                                     <td>{{ $service->respuestas_totales }}</td>
                                     <td>{{ $service->activo ? 'Activo' : 'Inactivo' }}</td>
-                                    @if ($canManageCatalogs)
+                                    @if ($canEditServices)
                                         <td>
                                             <div class="ms-inline-actions">
                                                 <button
@@ -102,7 +103,7 @@
                                                     </svg>
                                                 </button>
 
-                                                @if ($service->activo)
+                                                @if ($canManageCatalogs && $service->activo)
                                                     <form method="POST" action="{{ route('process-dependency.services.deactivate', $service) }}">
                                                         @csrf
                                                         @method('DELETE')
@@ -115,7 +116,7 @@
                                                             </svg>
                                                         </button>
                                                     </form>
-                                                @else
+                                                @elseif ($canManageCatalogs)
                                                     <form method="POST" action="{{ route('process-dependency.services.activate', $service) }}">
                                                         @csrf
                                                         @method('PATCH')
@@ -135,7 +136,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="{{ $canManageCatalogs ? '5' : '4' }}">No hay servicios registrados para esta dependencia.</td>
+                                    <td colspan="{{ $canEditServices ? '5' : '4' }}">No hay servicios registrados para esta dependencia.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -278,7 +279,7 @@
         </div>
         @endif
 
-        @if ($canManageCatalogs)
+        @if ($canEditServices)
         @foreach ($services as $service)
             @php
                 $isEditingService = (int) $openEditService === (int) $service->id_servicio;
@@ -344,37 +345,46 @@
 
                             <div class="md:col-span-2">
                                 <label for="edit_service_dependency_{{ $service->id_servicio }}" class="block text-sm font-semibold text-slate-700">Dependencia</label>
-                                <select
-                                    id="edit_service_dependency_{{ $service->id_servicio }}"
-                                    name="id_dependencia"
-                                    class="mt-2 block w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm"
-                                    required
-                                >
-                                    <option value="">Seleccione una dependencia</option>
-                                    @foreach ($dependencies as $dependency)
-                                        <option
-                                            value="{{ $dependency->id_dependencia }}"
-                                            @selected((string) $editServiceDependency === (string) $dependency->id_dependencia)
-                                            @disabled(! $dependency->activo && (int) $editServiceDependency !== (int) $dependency->id_dependencia)
-                                        >
-                                            {{ $dependency->nombre }}{{ $dependency->activo ? '' : ' (Inactiva)' }}
-                                        </option>
-                                    @endforeach
-                                </select>
+                                @if ($selectedDependencyLocked)
+                                    <input type="hidden" name="id_dependencia" value="{{ $service->id_dependencia }}">
+                                    <div class="mt-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700">
+                                        {{ $service->dependencia?->nombre ?? $selectedDependency->nombre }}
+                                    </div>
+                                @else
+                                    <select
+                                        id="edit_service_dependency_{{ $service->id_servicio }}"
+                                        name="id_dependencia"
+                                        class="mt-2 block w-full rounded-2xl border border-slate-300 px-4 py-3 text-sm"
+                                        required
+                                    >
+                                        <option value="">Seleccione una dependencia</option>
+                                        @foreach ($dependencies as $dependency)
+                                            <option
+                                                value="{{ $dependency->id_dependencia }}"
+                                                @selected((string) $editServiceDependency === (string) $dependency->id_dependencia)
+                                                @disabled(! $dependency->activo && (int) $editServiceDependency !== (int) $dependency->id_dependencia)
+                                            >
+                                                {{ $dependency->nombre }}{{ $dependency->activo ? '' : ' (Inactiva)' }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                @endif
                             </div>
 
-                            <div class="flex items-center gap-3">
-                                <input type="hidden" name="activo" value="0">
-                                <input
-                                    id="edit_service_active_{{ $service->id_servicio }}"
-                                    name="activo"
-                                    type="checkbox"
-                                    value="1"
-                                    class="h-4 w-4 rounded border-slate-300 text-[#00a9ad]"
-                                    @checked($editServiceActive)
-                                >
-                                <label for="edit_service_active_{{ $service->id_servicio }}" class="text-sm font-semibold text-slate-700">Servicio activo</label>
-                            </div>
+                            @if ($canManageCatalogs)
+                                <div class="flex items-center gap-3">
+                                    <input type="hidden" name="activo" value="0">
+                                    <input
+                                        id="edit_service_active_{{ $service->id_servicio }}"
+                                        name="activo"
+                                        type="checkbox"
+                                        value="1"
+                                        class="h-4 w-4 rounded border-slate-300 text-[#00a9ad]"
+                                        @checked($editServiceActive)
+                                    >
+                                    <label for="edit_service_active_{{ $service->id_servicio }}" class="text-sm font-semibold text-slate-700">Servicio activo</label>
+                                </div>
+                            @endif
 
                             @if ($serviceEstamentosEnabled)
                                 <div class="md:col-span-2">

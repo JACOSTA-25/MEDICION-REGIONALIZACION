@@ -65,6 +65,7 @@ class ServicioController extends Controller
         return view('organizacion.servicios.index', [
             'activeDependencies' => $dependencies->where('activo', true)->values(),
             'canCreateServices' => $this->canCreateServicesForDependency($request, $dependencia),
+            'canEditServices' => $this->canEditServicesForDependency($request, $dependencia),
             'canManageCatalogs' => $request->user()?->puedeModificarModuloEstructuraOrganizacional() ?? false,
             'dependencies' => $dependencies,
             'estamentos' => Estamento::query()->orderBy('nombre')->get(['id_estamento', 'nombre']),
@@ -145,12 +146,19 @@ class ServicioController extends Controller
 
     public function update(Request $request, Servicio $servicio): RedirectResponse
     {
-        abort_unless($request->user()?->puedeModificarModuloEstructuraOrganizacional(), 403);
+        abort_unless($this->canEditService($request, $servicio), 403);
         abort_unless($this->sedeService->canAccess($request->user(), (int) $servicio->id_sede), 403);
 
         $validator = $this->validator($request, $servicio);
 
         if ($validator->fails()) {
+            if (($request->user()?->isLiderProceso() || $request->user()?->isLiderDependencia())) {
+                return $this->leaderServiceRedirect($request)
+                    ->withErrors($validator, 'updateService')
+                    ->withInput()
+                    ->with('open_edit_service', (int) $servicio->id_servicio);
+            }
+
             return $this->serviceRedirect($request, (int) $servicio->id_dependencia)
                 ->withErrors($validator, 'updateService')
                 ->withInput()
@@ -309,7 +317,11 @@ class ServicioController extends Controller
             }
 
             if (! $service && ! $this->canCreateServicesForDependency($request, $dependency)) {
-                $validator->errors()->add('id_dependencia', 'Solo puedes crear servicios para dependencias de tu proceso asignado.');
+                $validator->errors()->add('id_dependencia', 'Solo puedes crear servicios dentro de tu alcance asignado.');
+            }
+
+            if ($service && ! $this->canEditServicesForDependency($request, $dependency)) {
+                $validator->errors()->add('id_dependencia', 'Solo puedes modificar servicios dentro de tu alcance asignado.');
             }
 
             if ($targetActive && (! $dependency->activo || ! $dependency->proceso?->activo)) {
@@ -352,6 +364,32 @@ class ServicioController extends Controller
         }
 
         return $user->isLiderProceso() && (int) $user->id_proceso === (int) $dependencia->id_proceso;
+    }
+
+    private function canEditServicesForDependency(Request $request, Dependencia $dependencia): bool
+    {
+        $user = $request->user();
+
+        if (! $user) {
+            return false;
+        }
+
+        if ($user->puedeModificarModuloEstructuraOrganizacional()) {
+            return true;
+        }
+
+        return $user->isLiderDependencia() && (int) $user->id_dependencia === (int) $dependencia->id_dependencia;
+    }
+
+    private function canEditService(Request $request, Servicio $service): bool
+    {
+        $dependency = Dependencia::query()->find((int) $service->id_dependencia);
+
+        if (! $dependency) {
+            return false;
+        }
+
+        return $this->canEditServicesForDependency($request, $dependency);
     }
 
     /**
