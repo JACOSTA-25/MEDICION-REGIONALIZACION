@@ -701,6 +701,7 @@ class ServicioReportes
             ['id' => Sede::ID_FONSECA, 'nombre' => 'Sede Fonseca'],
             ['id' => Sede::ID_VILLANUEVA, 'nombre' => 'Sede Villanueva'],
             ['id' => Sede::ID_REGIONALIZACION, 'nombre' => 'Oficina de Regionalización'],
+            ['id' => Sede::ID_RIOHACHA, 'nombre' => 'Sede Riohacha'],
         ]);
     }
 

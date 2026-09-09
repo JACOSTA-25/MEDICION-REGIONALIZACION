@@ -34,6 +34,12 @@ class SedeSeeder extends Seeder
                 'slug' => 'regionalizacion',
                 'nombre' => 'Sede Regionalizacion',
             ],
+            [
+                'id_sede' => Sede::ID_RIOHACHA,
+                'codigo' => 'RIOHACHA',
+                'slug' => 'riohacha',
+                'nombre' => 'Sede Riohacha',
+            ],
         ];
 
         foreach ($sedes as $sede) {

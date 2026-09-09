@@ -18,6 +18,8 @@ class Sede extends Model
 
     public const ID_REGIONALIZACION = 4;
 
+    public const ID_RIOHACHA = 5;
+
     protected $table = 'sede';
 
     protected $primaryKey = 'id_sede';

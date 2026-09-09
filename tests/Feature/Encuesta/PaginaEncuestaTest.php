@@ -33,6 +33,7 @@ class PaginaEncuestaTest extends TestCase
         $response->assertSee('Sede Maicao');
         $response->assertSee('Sede Fonseca');
         $response->assertSee('Sede Villanueva');
+        $response->assertSee('Sede Riohacha');
     }
 
     public function test_guest_can_open_the_public_survey_for_a_specific_sede(): void
@@ -44,6 +45,14 @@ class PaginaEncuestaTest extends TestCase
         $response->assertSee('Seleccione un estamento');
         $response->assertSee(Sede::query()->findOrFail(Sede::ID_MAICAO)->nombre);
         $response->assertSee('name="contact_name"', false);
+    }
+
+    public function test_guest_can_open_the_public_survey_for_riohacha(): void
+    {
+        $response = $this->get(route('survey.create', ['sede' => 'riohacha']));
+
+        $response->assertOk();
+        $response->assertSee('Sede Riohacha');
     }
 
     public function test_dashboard_remains_protected_by_authentication(): void

@@ -49,6 +49,7 @@ class RegionalizacionGeneralReportTest extends TestCase
         $this->createSurveyRecordForSede(Sede::ID_MAICAO, 'Maicao');
         $this->createSurveyRecordForSede(Sede::ID_FONSECA, 'Fonseca');
         $this->createSurveyRecordForSede(Sede::ID_VILLANUEVA, 'Villanueva');
+        $this->createSurveyRecordForSede(Sede::ID_RIOHACHA, 'Riohacha');
         $this->createSurveyRecordForSede(Sede::ID_REGIONALIZACION, 'Regionalizacion A', 'Proceso Regionalizacion A');
         $this->createSurveyRecordForSede(Sede::ID_REGIONALIZACION, 'Regionalizacion B', 'Proceso Regionalizacion B');
 
@@ -70,15 +71,16 @@ class RegionalizacionGeneralReportTest extends TestCase
 
                 return ($report['tables']['scope_population']['first_column_title'] ?? null) === 'Sede / Proceso'
                     && ($report['tables']['scope_population']['second_column_title'] ?? null) === 'Total encuestados'
-                    && (int) ($report['totals']['survey_count'] ?? 0) === 5
-                    && (int) ($report['tables']['scope_population']['total_general'] ?? 0) === 5
+                    && (int) ($report['totals']['survey_count'] ?? 0) === 6
+                    && (int) ($report['tables']['scope_population']['total_general'] ?? 0) === 6
                     && $rows->pluck('label')->all() === [
                         'Sede Maicao',
                         'Sede Fonseca',
                         'Sede Villanueva',
                         'Oficina de Regionalización',
+                        'Sede Riohacha',
                     ]
-                    && $rows->pluck('total')->all() === [1, 1, 1, 2];
+                    && $rows->pluck('total')->all() === [1, 1, 1, 2, 1];
             });
     }
 

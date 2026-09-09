@@ -28,7 +28,7 @@ Route::post('/encuesta', [EncuestaController::class, 'store'])
     ->middleware('throttle:public-survey')
     ->name('survey.store');
 Route::get('/encuesta/{sede?}', [EncuestaController::class, 'create'])
-    ->where('sede', 'maicao|fonseca|villanueva|regionalizacion')
+    ->where('sede', 'maicao|fonseca|villanueva|regionalizacion|riohacha')
     ->name('survey.create');
 
 Route::middleware(['auth', 'session.security'])->group(function () {
