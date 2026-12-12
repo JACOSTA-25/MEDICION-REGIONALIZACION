@@ -11,144 +11,447 @@
         <link rel="apple-touch-icon" href="{{ asset('images/logo-uniguajira-seo-150x150.webp') }}">
 
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600;700&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=montserrat:600,700,800|roboto:400,500,700&display=swap" rel="stylesheet" />
 
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.js'])
 
         <style>
-            @media (min-width: 1024px) {
-                .ms-login-stage {
-                    max-width: 920px;
-                    margin-left: auto;
-                    margin-right: 8vw;
-                    padding-left: 1rem;
-                    padding-right: 1rem;
-                }
+            .ug-auth {
+                --ug-teal: #01616c;
+                --ug-teal-dark: #054f59;
+                --ug-teal-2: #047d8b;
+                --ug-cyan: #29b1cc;
+                --ug-orange: #f5a538;
+                --ug-red: #cc5e50;
+                --ug-ink: #03090f;
+                --ug-muted: #4a5560;
+                --ug-bg: #f4f8f9;
+                --ug-line: #d3e5e9;
 
-                .ms-login-stage-inner {
-                    justify-content: flex-end;
-                    gap: 1.75rem;
-                }
-
-                .ms-login-info {
-                    position: fixed;
-                    left: clamp(1.5rem, 3vw, 3rem);
-                    bottom: clamp(1.5rem, 4vh, 3rem);
-                    width: min(48rem, calc(100vw - 31rem));
-                    max-width: 48rem;
-                    z-index: 10;
-                    flex: 0 0 auto;
-                }
-
-                .ms-login-auth {
-                    width: 25rem;
-                    max-width: 25rem;
-                    flex: 0 0 auto;
-                }
+                display: grid;
+                min-height: 100vh;
+                min-height: 100dvh;
+                grid-template-columns: 1fr;
+                background: var(--ug-bg);
+                color: var(--ug-ink);
+                font-family: 'Roboto', ui-sans-serif, system-ui, sans-serif;
             }
 
-            @media (min-width: 1280px) {
-                .ms-login-stage {
-                    margin-right: 10vw;
-                }
-
-                .ms-login-info {
-                    left: clamp(2rem, 4vw, 4rem);
-                    bottom: clamp(2rem, 5vh, 3.5rem);
-                    width: min(52rem, calc(100vw - 33rem));
-                    max-width: 52rem;
-                }
+            .ug-auth h1,
+            .ug-auth h2,
+            .ug-auth .ug-mont {
+                font-family: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
             }
 
-            .ms-login-info-shell {
+            .ug-auth-hero {
                 position: relative;
+                display: none;
+                flex-direction: column;
+                justify-content: space-between;
                 overflow: hidden;
-                background: linear-gradient(180deg, rgba(5, 24, 34, 0.6) 0%, rgba(10, 30, 42, 0.34) 100%);
-                box-shadow: 0 34px 92px -58px rgba(4, 20, 27, 0.98);
-                backdrop-filter: blur(18px);
+                padding: 2.75rem 3.5rem;
+                color: #fff;
+                background-color: var(--ug-teal);
+                background-position: center;
+                background-size: cover;
             }
 
-            .ms-login-info-shell::before {
+            .ug-auth-hero::before {
                 content: "";
                 position: absolute;
                 inset: 0;
-                border-radius: inherit;
-                background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 18%, rgba(255, 255, 255, 0) 48%);
-                pointer-events: none;
+                background: linear-gradient(160deg, rgba(5, 79, 89, 0.94) 0%, rgba(1, 97, 108, 0.86) 45%, rgba(4, 125, 139, 0.72) 100%);
             }
 
-            .ms-login-info-shell::after {
+            .ug-auth-hero::after,
+            .ug-auth-band::after {
                 content: "";
                 position: absolute;
-                right: -2.25rem;
-                top: -2.5rem;
-                height: 8rem;
-                width: 8rem;
-                border-radius: 9999px;
-                background: rgba(125, 231, 234, 0.18);
-                filter: blur(28px);
+                left: 0;
+                right: 0;
+                bottom: 0;
+                height: 5px;
+                background: linear-gradient(90deg, var(--ug-orange), var(--ug-cyan), var(--ug-red));
+            }
+
+            .ug-auth-hero > * {
+                position: relative;
+            }
+
+            .ug-auth-ug-logo {
+                display: block;
+                align-self: flex-start;
+                height: 3.4rem;
+                width: auto;
+                max-width: none;
+            }
+
+            .ug-auth-elisa-logo {
+                display: block;
+                width: 19rem;
+                max-width: 100%;
+                height: auto;
+            }
+
+            .ug-auth-hero h1 {
+                margin-top: 2rem;
+                max-width: 33rem;
+                font-size: clamp(2rem, 2.8vw, 2.6rem);
+                font-weight: 700;
+                line-height: 1.15;
+            }
+
+            .ug-auth-lead {
+                margin-top: 1rem;
+                max-width: 30rem;
+                font-size: 1.06rem;
+                line-height: 1.6;
+                opacity: 0.88;
+            }
+
+            .ug-auth-stats {
+                display: flex;
+                gap: 2.25rem;
+                margin-top: 2.1rem;
+            }
+
+            .ug-auth-stats b {
+                display: block;
+                font-family: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+                font-size: 1.6rem;
+                font-weight: 700;
+            }
+
+            .ug-auth-stats span {
+                font-size: 0.82rem;
+                opacity: 0.8;
+            }
+
+            .ug-auth-copy {
+                font-size: 0.82rem;
+                opacity: 0.75;
+            }
+
+            .ug-auth-foot {
+                display: flex;
+                align-items: flex-end;
+                justify-content: space-between;
+                gap: 1.5rem;
+            }
+
+            .ug-auth-credit {
+                display: flex;
+                align-items: center;
+                gap: 0.85rem;
+                font-size: 0.8rem;
+                opacity: 0.92;
+            }
+
+            .ug-auth-i2s {
+                display: block;
+                height: 4.25rem;
+                width: auto;
+                padding: 0.35rem;
+                border-radius: 0.75rem;
+                background: #fff;
+                box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.6);
+            }
+
+            .ug-auth-band {
+                position: relative;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 1rem;
+                padding: 1rem 1.25rem 1.25rem;
+                background: linear-gradient(120deg, var(--ug-teal-dark), var(--ug-teal) 55%, var(--ug-teal-2));
+            }
+
+            .ug-auth-band .ug-auth-ug-logo {
+                height: 2.6rem;
+            }
+
+            .ug-auth-band .ug-auth-elisa-logo {
+                width: 7.5rem;
+            }
+
+            .ug-auth-side {
+                display: flex;
+                flex-direction: column;
+            }
+
+            .ug-auth-main {
+                display: flex;
+                flex: 1;
+                align-items: center;
+                justify-content: center;
+                padding: 2.5rem 1.5rem;
+            }
+
+            .ug-auth-panel {
+                width: 100%;
+                max-width: 25rem;
+            }
+
+            @media (min-width: 1024px) {
+                .ug-auth {
+                    grid-template-columns: 1.15fr 1fr;
+                }
+
+                .ug-auth-hero {
+                    display: flex;
+                }
+
+                .ug-auth-band {
+                    display: none;
+                }
+            }
+
+            /* Formulario */
+            .ug-eyebrow {
+                font-family: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+                font-size: 0.75rem;
+                font-weight: 600;
+                letter-spacing: 0.18em;
+                text-transform: uppercase;
+                color: var(--ug-teal-2);
+            }
+
+            .ug-title {
+                margin-top: 0.4rem;
+                font-size: 1.75rem;
+                font-weight: 700;
+                color: var(--ug-ink);
+            }
+
+            .ug-sub {
+                margin-top: 0.4rem;
+                font-size: 0.95rem;
+                line-height: 1.55;
+                color: var(--ug-muted);
+            }
+
+            .ug-label {
+                display: block;
+                margin-bottom: 0.45rem;
+                font-size: 0.82rem;
+                font-weight: 500;
+                color: #2b3640;
+            }
+
+            .ug-input-wrap {
+                position: relative;
+            }
+
+            .ug-input-icon {
+                position: absolute;
+                left: 0.9rem;
+                top: 50%;
+                width: 1.15rem;
+                height: 1.15rem;
+                transform: translateY(-50%);
+                color: #6b7a83;
                 pointer-events: none;
             }
 
-            .ms-login-info-content {
-                position: relative;
-                z-index: 1;
+            .ug-input {
+                display: block;
+                width: 100%;
+                height: 3rem;
+                border: 1px solid #c9dadf;
+                border-radius: 0.65rem;
+                background: #fff;
+                padding: 0 0.9rem 0 2.75rem;
+                font-size: 0.95rem;
+                color: var(--ug-ink);
+                box-shadow: none;
+                transition: border-color 0.15s, box-shadow 0.15s;
             }
 
-            .ms-login-info-lead {
-                background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(8, 29, 40, 0.24) 100%);
-                box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            .ug-input::placeholder {
+                color: #8a979f;
             }
 
-            .ms-login-info-feature {
-                border: 1px solid rgba(255, 255, 255, 0.09);
-                background: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(11, 34, 48, 0.28) 100%);
-                box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            .ug-input:focus {
+                outline: none;
+                border-color: var(--ug-teal-2);
+                box-shadow: 0 0 0 3px rgba(4, 125, 139, 0.15);
             }
 
-            .ms-login-info-icon {
-                color: rgba(255, 255, 255, 0.92);
-                background: rgba(255, 255, 255, 0.08);
-                border: 1px solid rgba(255, 255, 255, 0.08);
+            .ug-input.has-toggle {
+                padding-right: 3.25rem;
             }
 
-            .ms-login-info-track {
-                grid-template-columns: repeat(3, minmax(0, 1fr));
+            .ug-toggle {
+                position: absolute;
+                top: 0;
+                right: 0;
+                bottom: 0;
+                display: inline-flex;
+                width: 3rem;
+                align-items: center;
+                justify-content: center;
+                color: #6b7a83;
+                background: transparent;
+                border: 0;
+                cursor: pointer;
+            }
+
+            .ug-toggle:hover {
+                color: var(--ug-teal);
+            }
+
+            .ug-toggle:focus-visible {
+                outline: 2px solid var(--ug-teal-2);
+                outline-offset: -4px;
+                border-radius: 0.5rem;
+            }
+
+            .ug-check {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.6rem;
+                font-size: 0.9rem;
+                color: var(--ug-muted);
+                cursor: pointer;
+            }
+
+            .ug-check input {
+                width: 1.1rem;
+                height: 1.1rem;
+                border-radius: 0.3rem;
+                border-color: #9fb4bb;
+                color: var(--ug-teal);
+            }
+
+            .ug-check input:focus {
+                --tw-ring-color: var(--ug-teal-2);
+            }
+
+            .ug-btn {
+                display: inline-flex;
+                width: 100%;
+                height: 3.15rem;
+                align-items: center;
+                justify-content: center;
+                gap: 0.6rem;
+                border: 0;
+                border-radius: 0.65rem;
+                background: var(--ug-teal);
+                color: #fff;
+                font-family: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+                font-size: 0.95rem;
+                font-weight: 600;
+                letter-spacing: 0.02em;
+                cursor: pointer;
+                box-shadow: 0 10px 24px -12px rgba(1, 97, 108, 0.8);
+                transition: background-color 0.15s;
+            }
+
+            .ug-btn:hover {
+                background: var(--ug-teal-dark);
+            }
+
+            .ug-btn:focus-visible {
+                outline: 3px solid rgba(4, 125, 139, 0.35);
+                outline-offset: 2px;
+            }
+
+            .ug-error {
+                margin-top: 0.45rem;
+                font-size: 0.85rem;
+                color: #b24a3d;
+            }
+
+            .ug-secure {
+                display: flex;
+                align-items: flex-start;
+                gap: 0.6rem;
+                margin-top: 1.5rem;
+                border-top: 1px solid var(--ug-line);
+                padding-top: 1.1rem;
+                font-size: 0.82rem;
+                line-height: 1.45;
+                color: var(--ug-muted);
+            }
+
+            .ug-secure svg {
+                flex: none;
+                width: 1.1rem;
+                height: 1.1rem;
+                color: var(--ug-teal-2);
+            }
+
+            /* Vistas de invitado que no usan las clases ug- (confirmar contrasena, registro) */
+            .ug-auth-panel button[type="submit"]:not(.ug-btn) {
+                background: var(--ug-teal);
             }
         </style>
     </head>
-    <body class="min-h-screen bg-[#04141b] antialiased">
-        <div class="relative isolate min-h-screen overflow-hidden">
-            <div class="absolute inset-0 -z-30 bg-cover bg-center bg-no-repeat" style="background-image: url('{{ asset('images/fondo-uniguajira.png') }}?v={{ filemtime(public_path('images/fondo-uniguajira.png')) }}')"></div>
-            <div class="absolute inset-0 -z-20 bg-[linear-gradient(125deg,rgba(3,11,17,0.94)_6%,rgba(6,31,41,0.76)_40%,rgba(168,74,23,0.48)_100%)]"></div>
-            <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,rgba(28,198,214,0.30),transparent_26%),radial-gradient(circle_at_86%_20%,rgba(253,186,24,0.24),transparent_22%),radial-gradient(circle_at_70%_78%,rgba(249,115,22,0.20),transparent_20%)]"></div>
-            <div class="absolute inset-y-0 left-0 -z-10 hidden w-1/2 bg-[linear-gradient(90deg,rgba(4,20,27,0.88)_0%,rgba(4,20,27,0.62)_55%,rgba(4,20,27,0)_100%)] lg:block"></div>
-            <div class="absolute -left-20 top-12 -z-10 h-72 w-72 rounded-full bg-[#15b8c8]/26 blur-3xl"></div>
-            <div class="absolute bottom-0 right-0 -z-10 h-96 w-96 rounded-full bg-[#f59e0b]/20 blur-3xl"></div>
+    <body class="min-h-screen antialiased">
+        <div class="ug-auth">
+            <section
+                class="ug-auth-hero"
+                style="background-image: url('{{ asset('images/fondo-uniguajira.jpeg') }}?v={{ filemtime(public_path('images/fondo-uniguajira.jpeg')) }}')"
+                aria-hidden="false"
+            >
+                <img
+                    src="{{ asset('assets/images/logo-uniguajira-blanco.webp') }}"
+                    alt="Universidad de La Guajira"
+                    class="ug-auth-ug-logo"
+                >
 
-            <main class="ms-login-stage relative mx-auto flex min-h-screen w-full items-center px-4 py-8 sm:px-6 lg:px-4">
-                <div class="ms-login-stage-inner flex w-full flex-col gap-8 lg:flex-row lg:items-center xl:gap-8">
-                   
+                <div>
+                    <img
+                        src="{{ asset('images/logo-elisa-blanco.png') }}"
+                        alt="ELISA"
+                        class="ug-auth-elisa-logo"
+                    >
+                    <h1>Evaluación en Línea de Satisfacción y Atención al Usuario</h1>
+                    <p class="ug-auth-lead">
+                        Plataforma institucional para medir la calidad de los servicios en todas las sedes
+                        de la Universidad de La Guajira.
+                    </p>
 
-                    <section class="ms-login-auth relative w-full">
-                        <div class="absolute inset-6 rounded-[2rem] bg-[#16b8c6]/16 blur-3xl"></div>
-
-                        <div
-                            class="relative overflow-hidden p-6 sm:p-8"
-                            style="border-radius: 32px; border: 1px solid rgba(255, 255, 255, 0.72); background: rgba(255, 255, 255, 0.92); box-shadow: 0 45px 120px -45px rgba(4, 20, 27, 0.95); backdrop-filter: blur(22px);"
-                        >
-                            <div class="absolute inset-x-0 top-0 h-1 bg-[linear-gradient(90deg,#12b9c8_0%,#fb7185_55%,#fbbf24_100%)]"></div>
-                            <div class="absolute -right-12 top-10 h-28 w-28 rounded-full bg-[#12b9c8]/10 blur-2xl"></div>
-                            <div class="absolute -bottom-14 left-6 h-32 w-32 rounded-full bg-[#fb923c]/12 blur-3xl"></div>
-
-                            <div class="relative">
-                                {{ $slot }}
-                            </div>
-                        </div>
-                    </section>
+                    <div class="ug-auth-stats">
+                        <div><b>100%</b><span>en línea</span></div>
+                    </div>
                 </div>
-            </main>
+
+                <div class="ug-auth-foot">
+                    <p class="ug-auth-copy">&copy; {{ date('Y') }} Universidad de La Guajira</p>
+                    <div class="ug-auth-credit">
+                        <span>Desarrollado por el semillero</span>
+                        <img
+                            src="{{ asset('images/logo-i2s.jpg') }}"
+                            alt="I2S Innovation to Software"
+                            class="ug-auth-i2s"
+                        >
+                    </div>
+                </div>
+            </section>
+
+            <section class="ug-auth-side">
+                <div class="ug-auth-band">
+                    <img
+                        src="{{ asset('assets/images/logo-uniguajira-blanco.webp') }}"
+                        alt="Universidad de La Guajira"
+                        class="ug-auth-ug-logo"
+                    >
+                    <img
+                        src="{{ asset('images/logo-elisa-blanco.png') }}"
+                        alt="ELISA"
+                        class="ug-auth-elisa-logo"
+                    >
+                </div>
+
+                <main class="ug-auth-main">
+                    <div class="ug-auth-panel">
+                        {{ $slot }}
+                    </div>
+                </main>
+            </section>
         </div>
     </body>
 </html>
