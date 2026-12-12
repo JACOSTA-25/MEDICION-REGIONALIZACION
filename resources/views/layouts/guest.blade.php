@@ -133,29 +133,43 @@
                 opacity: 0.75;
             }
 
-            .ug-auth-foot {
-                display: flex;
-                align-items: flex-end;
-                justify-content: space-between;
-                gap: 1.5rem;
+            .ug-i2s-zone {
+                margin-top: 2rem;
             }
 
-            .ug-auth-credit {
-                display: flex;
-                align-items: center;
-                gap: 0.85rem;
-                font-size: 0.8rem;
-                opacity: 0.92;
-            }
-
-            .ug-auth-i2s {
+            .ug-i2s {
                 display: block;
-                height: 4.25rem;
-                width: auto;
-                padding: 0.35rem;
-                border-radius: 0.75rem;
-                background: #fff;
-                box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.6);
+                width: 9.5rem;
+                height: auto;
+                cursor: grab;
+                touch-action: none;
+                user-select: none;
+                filter:
+                    drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff)
+                    drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff)
+                    drop-shadow(0 14px 18px rgba(0, 0, 0, 0.35));
+                animation: ug-float 5s ease-in-out infinite;
+                will-change: transform;
+            }
+
+            .ug-i2s.is-dragging {
+                cursor: grabbing;
+                animation: none;
+            }
+
+            .ug-i2s.is-returning {
+                animation: none;
+                transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            }
+
+            @keyframes ug-float {
+                0%, 100% { transform: translateY(0) rotate(-2deg); }
+                50% { transform: translateY(-8px) rotate(2deg); }
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                .ug-i2s { animation: none; }
+                .ug-i2s.is-returning { transition: none; }
             }
 
             .ug-auth-band {
@@ -417,19 +431,22 @@
                     <div class="ug-auth-stats">
                         <div><b>100%</b><span>en línea</span></div>
                     </div>
-                </div>
 
-                <div class="ug-auth-foot">
-                    <p class="ug-auth-copy">&copy; {{ date('Y') }} Universidad de La Guajira</p>
-                    <div class="ug-auth-credit">
-                        <span>Desarrollado por el semillero</span>
+                    <div class="ug-i2s-zone">
                         <img
-                            src="{{ asset('images/logo-i2s.jpg') }}"
-                            alt="I2S Innovation to Software"
-                            class="ug-auth-i2s"
+                            src="{{ asset('images/logo-i2s.png') }}"
+                            alt="Semillero I2S Innovation to Software"
+                            class="ug-i2s"
+                            id="ug-i2s"
+                            draggable="false"
+                            title="Arrástrame"
                         >
                     </div>
                 </div>
+
+                <p class="ug-auth-copy">
+                    &copy; {{ date('Y') }} Universidad de La Guajira &mdash; Diseñado y desarrollado por el semillero de investigación Innovation to Software
+                </p>
             </section>
 
             <section class="ug-auth-side">
@@ -453,5 +470,41 @@
                 </main>
             </section>
         </div>
+        <script>
+            (function () {
+                var logo = document.getElementById('ug-i2s');
+                if (!logo) return;
+                var startX = 0, startY = 0, dx = 0, dy = 0, dragging = false;
+
+                logo.addEventListener('pointerdown', function (e) {
+                    dragging = true;
+                    startX = e.clientX;
+                    startY = e.clientY;
+                    logo.classList.remove('is-returning');
+                    logo.classList.add('is-dragging');
+                    logo.setPointerCapture(e.pointerId);
+                });
+
+                logo.addEventListener('pointermove', function (e) {
+                    if (!dragging) return;
+                    dx = e.clientX - startX;
+                    dy = e.clientY - startY;
+                    var tilt = Math.max(-15, Math.min(15, dx / 12));
+                    logo.style.transform = 'translate(' + dx + 'px,' + dy + 'px) rotate(' + tilt + 'deg) scale(1.06)';
+                });
+
+                function release() {
+                    if (!dragging) return;
+                    dragging = false;
+                    logo.classList.remove('is-dragging');
+                    logo.classList.add('is-returning');
+                    logo.style.transform = '';
+                    setTimeout(function () { logo.classList.remove('is-returning'); }, 650);
+                }
+
+                logo.addEventListener('pointerup', release);
+                logo.addEventListener('pointercancel', release);
+            })();
+        </script>
     </body>
 </html>
