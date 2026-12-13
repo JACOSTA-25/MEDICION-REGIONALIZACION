@@ -41,7 +41,7 @@ class PaginaEncuestaTest extends TestCase
         $response = $this->get(route('survey.create', ['sede' => 'maicao']));
 
         $response->assertOk();
-        $response->assertSee('Encuesta de satisfaccion del servicio');
+        $response->assertSee('Encuesta de satisfacción del servicio');
         $response->assertSee('Seleccione un estamento');
         $response->assertSee(Sede::query()->findOrFail(Sede::ID_MAICAO)->nombre);
         $response->assertSee('name="contact_name"', false);
