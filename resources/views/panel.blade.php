@@ -196,12 +196,33 @@
             </section>
         </div>
 
-        <section class="ms-report-card ug-card">
-            <div class="ms-report-card-header">
-                <h2>Trimestres {{ $quarterYear }} - {{ $quarterScopeLabel }}</h2>
-                <p>
-                    El sistema genera los reportes usando el trimestre seleccionado para el alcance activo. Aqui se definen las fechas que usara cada uno.
-                </p>
+        @php
+            $hoyTrimestre = now(config('app.timezone'))->startOfDay();
+            $esTrimestreActual = fn ($quarter) => $quarter->start_date && $quarter->end_date
+                && $hoyTrimestre->betweenIncluded($quarter->start_date->copy()->startOfDay(), $quarter->end_date->copy()->endOfDay());
+            $fechaCorta = fn ($date) => $date ? str_replace('.', '', $date->copy()->locale('es')->isoFormat('DD MMM')) : '';
+        @endphp
+
+        <section class="ms-report-card ug-card ug-quarters">
+            @if ($puedeGestionarTrimestres)
+                <form
+                    method="POST"
+                    action="{{ route('dashboard.quarters.update') }}"
+                    class="ms-report-form ug-quarters-form"
+                    data-quarter-validation-form
+                >
+                    @csrf
+                    @method('PUT')
+            @endif
+
+            <div class="ug-quarters-head">
+                <div>
+                    <h2>Trimestres {{ $quarterYear }} - {{ $quarterScopeLabel }}</h2>
+                    <p>Fechas que usa el sistema para generar los reportes.</p>
+                </div>
+                @if ($puedeGestionarTrimestres)
+                    <button type="submit" class="ms-btn ms-btn-primary">Guardar trimestres</button>
+                @endif
             </div>
 
             @if (session('quarter_status'))
@@ -216,98 +237,69 @@
                 </div>
             @endif
 
+            <div class="ug-quarter-grid">
+                @foreach ($quarters as $quarter)
+                    @php
+                        $quarterLimit = $quarterLimits[$quarter->quarter_number] ?? null;
+                        $actual = $esTrimestreActual($quarter);
+                    @endphp
+                    <div @class(['ug-quarter', 'is-current' => $actual])>
+                        <div class="ug-quarter-top">
+                            <strong>{{ $quarter->label() }}</strong>
+                            @if ($actual)
+                                <span class="ug-quarter-badge">Actual</span>
+                            @endif
+                        </div>
+                        <span class="ug-quarter-range">{{ $fechaCorta($quarter->start_date) }} &ndash; {{ $fechaCorta($quarter->end_date) }}</span>
+
+                        @if ($puedeGestionarTrimestres)
+                            <div class="ug-quarter-dates">
+                                <label>
+                                    <span>Desde</span>
+                                        <input
+                                            class="ms-quarter-input"
+                                            type="date"
+                                            name="quarters[{{ $quarter->quarter_number }}][start_date]"
+                                            value="{{ old('quarters.'.$quarter->quarter_number.'.start_date', $quarter->start_date?->format('Y-m-d')) }}"
+                                            min="{{ $quarterLimit['start_date'] ?? '' }}"
+                                            max="{{ $quarterLimit['end_date'] ?? '' }}"
+                                            aria-label="Fecha inicial {{ $quarter->label() }}"
+                                            data-quarter-number="{{ $quarter->quarter_number }}"
+                                            data-quarter-label="{{ $quarter->label() }}"
+                                            data-allowed-start="{{ $quarterLimit['start_date'] ?? '' }}"
+                                            data-allowed-end="{{ $quarterLimit['end_date'] ?? '' }}"
+                                            data-quarter-role="start"
+                                        >
+                                </label>
+                                <label>
+                                    <span>Hasta</span>
+                                        <input
+                                            class="ms-quarter-input"
+                                            type="date"
+                                            name="quarters[{{ $quarter->quarter_number }}][end_date]"
+                                            value="{{ old('quarters.'.$quarter->quarter_number.'.end_date', $quarter->end_date?->format('Y-m-d')) }}"
+                                            min="{{ $quarterLimit['start_date'] ?? '' }}"
+                                            max="{{ $quarterLimit['end_date'] ?? '' }}"
+                                            aria-label="Fecha final {{ $quarter->label() }}"
+                                            data-quarter-number="{{ $quarter->quarter_number }}"
+                                            data-quarter-label="{{ $quarter->label() }}"
+                                            data-allowed-start="{{ $quarterLimit['start_date'] ?? '' }}"
+                                            data-allowed-end="{{ $quarterLimit['end_date'] ?? '' }}"
+                                            data-quarter-role="end"
+                                        >
+                                </label>
+                            </div>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+
             @if ($puedeGestionarTrimestres)
-                <form
-                    method="POST"
-                    action="{{ route('dashboard.quarters.update') }}"
-                    class="ms-report-form"
-                    data-quarter-validation-form
-                >
-                    @csrf
-                    @method('PUT')
-
-                    <div class="ms-table-shell">
-                        <table class="ms-data-table ms-data-table-compact">
-                            <thead>
-                                <tr>
-                                    <th>Trimestre</th>
-                                    <th>Fecha inicial</th>
-                                    <th>Fecha final</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($quarters as $quarter)
-                                    @php
-                                        $quarterLimit = $quarterLimits[$quarter->quarter_number] ?? null;
-                                    @endphp
-                                    <tr>
-                                        <td class="ms-cell-name">{{ $quarter->label() }}</td>
-                                        <td>
-                                            <input
-                                                class="ms-quarter-input"
-                                                type="date"
-                                                name="quarters[{{ $quarter->quarter_number }}][start_date]"
-                                                value="{{ old('quarters.'.$quarter->quarter_number.'.start_date', $quarter->start_date?->format('Y-m-d')) }}"
-                                                min="{{ $quarterLimit['start_date'] ?? '' }}"
-                                                max="{{ $quarterLimit['end_date'] ?? '' }}"
-                                                data-quarter-number="{{ $quarter->quarter_number }}"
-                                                data-quarter-label="{{ $quarter->label() }}"
-                                                data-allowed-start="{{ $quarterLimit['start_date'] ?? '' }}"
-                                                data-allowed-end="{{ $quarterLimit['end_date'] ?? '' }}"
-                                                data-quarter-role="start"
-                                            >
-                                        </td>
-                                        <td>
-                                            <input
-                                                class="ms-quarter-input"
-                                                type="date"
-                                                name="quarters[{{ $quarter->quarter_number }}][end_date]"
-                                                value="{{ old('quarters.'.$quarter->quarter_number.'.end_date', $quarter->end_date?->format('Y-m-d')) }}"
-                                                min="{{ $quarterLimit['start_date'] ?? '' }}"
-                                                max="{{ $quarterLimit['end_date'] ?? '' }}"
-                                                data-quarter-number="{{ $quarter->quarter_number }}"
-                                                data-quarter-label="{{ $quarter->label() }}"
-                                                data-allowed-start="{{ $quarterLimit['start_date'] ?? '' }}"
-                                                data-allowed-end="{{ $quarterLimit['end_date'] ?? '' }}"
-                                                data-quarter-role="end"
-                                            >
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <div class="ms-form-actions">
-                        <button type="submit" class="ms-btn ms-btn-primary">
-                            Guardar trimestres
-                        </button>
-                    </div>
-
                     <p class="ms-form-note">
                         El Super Administrador puede actualizar el alcance global o la sede seleccionada. El Administrador de sede solo puede actualizar su propia sede. Cada trimestre debe mantenerse dentro de su rango natural: enero-marzo, abril-junio, julio-septiembre y octubre-diciembre.
                     </p>
                 </form>
             @else
-                <div class="ms-table-shell">
-                    <table class="ms-data-table ms-data-table-compact">
-                        <thead>
-                            <tr>
-                                <th>Trimestre</th>
-                                <th>Periodo configurado</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($quarters as $quarter)
-                                <tr>
-                                    <td class="ms-cell-name">{{ $quarter->label() }}</td>
-                                    <td>{{ $quarter->periodLabel() }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-
                 <p class="ms-form-note">
                     Esta configuracion es administrada por el Super Administrador o por el Administrador de la sede correspondiente desde esta misma pantalla.
                 </p>

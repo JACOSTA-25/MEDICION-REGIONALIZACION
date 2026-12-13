@@ -699,3 +699,71 @@ h1, h2, h3,
         grid-template-columns: 1fr;
     }
 }
+
+/* ---------- Trimestres en tarjetas ---------- */
+.ug-quarters-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+.ug-quarters-head h2 {
+    margin: 0;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--ug-ink);
+}
+.ug-quarters-head p { margin: .25rem 0 0; color: var(--ug-muted); }
+.ug-quarters-head .ms-btn { width: auto; flex-shrink: 0; }
+.ug-quarters-form { display: block; }
+.ug-quarter-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .9rem;
+}
+.ug-quarter {
+    display: flex;
+    flex-direction: column;
+    gap: .2rem;
+    padding: .9rem 1rem;
+    border: 1px solid #D3E5E9;
+    border-radius: 12px;
+    background: #fff;
+}
+.ug-quarter.is-current {
+    border: 2px solid var(--ug-teal-2);
+    background: var(--ug-primary-soft);
+}
+.ug-quarter-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.ug-quarter-top strong { font-family: 'Montserrat', sans-serif; font-weight: 700; color: var(--ug-ink); }
+.ug-quarter-badge {
+    padding: .1rem .5rem;
+    border-radius: 999px;
+    background: var(--ug-orange);
+    color: #fff;
+    font-size: .72rem;
+    font-weight: 700;
+}
+.ug-quarter-range { color: var(--ug-muted); font-size: .92rem; text-transform: lowercase; }
+.ug-quarter-dates { display: grid; gap: .45rem; margin-top: .6rem; }
+.ug-quarter-dates label { display: grid; gap: .15rem; margin: 0; }
+.ug-quarter-dates label span { font-size: .72rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ug-muted); }
+.ug-quarter-dates .ms-quarter-input {
+    width: 100%;
+    min-width: 0;
+    padding: .4rem .55rem;
+    border: 1px solid #D3E5E9;
+    border-radius: 8px;
+    background: #fff;
+    font-size: .88rem;
+}
+.ug-quarters .ms-form-note { margin-top: 1rem; }
+@media (max-width: 1200px) {
+    .ug-quarter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+    .ug-quarters-head { flex-direction: column; }
+    .ug-quarter-grid { grid-template-columns: 1fr; }
+}
