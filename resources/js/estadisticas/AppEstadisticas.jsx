@@ -1,22 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-    Bar,
-    BarChart,
-    CartesianGrid,
-    Cell,
-    Pie,
-    PieChart,
-    ResponsiveContainer,
-    Tooltip,
-    XAxis,
-    YAxis,
-} from 'recharts';
 
 import TarjetaGrafico from './components/TarjetaGrafico.jsx';
 import TablaConsolidada from './components/TablaConsolidada.jsx';
 import PanelFiltros from './components/PanelFiltros.jsx';
 import ContadoresEstadisticos from './components/ContadoresEstadisticos.jsx';
-import { CHART_COLORS, formatNumber, formatPercentage } from './utils/exportar.js';
+import { DistributionChart, HorizontalChart } from './components/Graficos.jsx';
 
 const LEVEL_COPY = {
     processes: {
@@ -88,97 +76,6 @@ function chartColumns(etiquetaEntidad, valueLabel) {
         { key: 'name', label: etiquetaEntidad },
         { key: 'value', label: valueLabel },
     ];
-}
-
-function tickLabel(value) {
-    const label = String(value);
-
-    return label.length > 22 ? `${label.slice(0, 19)}...` : label;
-}
-
-function TooltipBox({ active, payload, percent = false }) {
-    if (!active || !payload?.length) {
-        return null;
-    }
-
-    const row = payload[0];
-
-    return (
-        <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-sm">
-            <strong className="block text-sm text-slate-900">{row.payload.name}</strong>
-            <span className="text-xs text-slate-600">
-                {percent ? formatPercentage(row.value) : formatNumber(row.value)}
-            </span>
-        </div>
-    );
-}
-
-function HorizontalChart({ data, percent = false }) {
-    return (
-        <ResponsiveContainer width="100%" height="100%">
-            <BarChart
-                data={data}
-                layout="vertical"
-                margin={{ top: 8, right: 20, bottom: 8, left: 8 }}
-            >
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis
-                    type="number"
-                    tickFormatter={(value) => percent ? `${value}%` : formatNumber(value)}
-                    domain={percent ? [0, 100] : [0, 'dataMax']}
-                />
-                <YAxis
-                    dataKey="name"
-                    type="category"
-                    width={165}
-                    tickFormatter={tickLabel}
-                />
-                <Tooltip content={<TooltipBox percent={percent} />} />
-                <Bar dataKey="value" radius={[0, 8, 8, 0]}>
-                    {data.map((entry, index) => (
-                        <Cell key={`${entry.name}-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
-                    ))}
-                </Bar>
-            </BarChart>
-        </ResponsiveContainer>
-    );
-}
-
-function DistributionChart({ data }) {
-    return (
-        <div className="grid h-full grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_220px]">
-            <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                    <Tooltip content={<TooltipBox />} />
-                    <Pie
-                        data={data}
-                        dataKey="value"
-                        nameKey="name"
-                        innerRadius={60}
-                        outerRadius={96}
-                        paddingAngle={2}
-                    >
-                        {data.map((entry, index) => (
-                            <Cell key={`${entry.name}-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
-                        ))}
-                    </Pie>
-                </PieChart>
-            </ResponsiveContainer>
-
-            <div className="grid content-start gap-2 overflow-auto pe-1">
-                {data.map((entry, index) => (
-                    <div key={`${entry.name}-${index}`} className="flex items-center gap-2 text-sm text-slate-700">
-                        <span
-                            className="inline-block h-3 w-3 rounded-full"
-                            style={{ backgroundColor: CHART_COLORS[index % CHART_COLORS.length] }}
-                        />
-                        <span className="min-w-0 flex-1 truncate">{entry.name}</span>
-                        <strong>{formatNumber(entry.value)}</strong>
-                    </div>
-                ))}
-            </div>
-        </div>
-    );
 }
 
 export default function AppEstadisticas({ endpoint, level }) {
@@ -358,7 +255,7 @@ export default function AppEstadisticas({ endpoint, level }) {
                     exportRows={charts.satisfactionComparison}
                     isEmpty={charts.satisfactionComparison.length === 0}
                 >
-                    <HorizontalChart data={charts.satisfactionComparison} percent />
+                    <HorizontalChart data={charts.satisfactionComparison} percent variant="satisfaction" />
                 </TarjetaGrafico>
 
                 <TarjetaGrafico
@@ -378,7 +275,7 @@ export default function AppEstadisticas({ endpoint, level }) {
                     exportRows={charts.topSatisfied}
                     isEmpty={charts.topSatisfied.length === 0}
                 >
-                    <HorizontalChart data={charts.topSatisfied} percent />
+                    <HorizontalChart data={charts.topSatisfied} percent variant="satisfaction" />
                 </TarjetaGrafico>
 
                 <TarjetaGrafico
@@ -388,7 +285,7 @@ export default function AppEstadisticas({ endpoint, level }) {
                     exportRows={charts.lowestSatisfied}
                     isEmpty={charts.lowestSatisfied.length === 0}
                 >
-                    <HorizontalChart data={charts.lowestSatisfied} percent />
+                    <HorizontalChart data={charts.lowestSatisfied} percent variant="worst" />
                 </TarjetaGrafico>
 
                 <TarjetaGrafico
