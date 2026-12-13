@@ -28,6 +28,34 @@
         'egresado' => '<circle cx="12" cy="9" r="5"/><path d="M8.5 13.2 7 21l5-2.6 5 2.6-1.5-7.8"/>',
         'sector externo' => '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.8 3.8 5.8 3.8 9s-1.3 6.2-3.8 9c-2.5-2.8-3.8-5.8-3.8-9S9.5 5.8 12 3z"/>',
     ];
+    $iconosProceso = [
+        'calidad' => '<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/>',
+        'integrado' => '<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>',
+        'comunicacion' => '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>',
+        'financiera' => '<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1.3 1.7 3 2 3 .9 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/>',
+        'admisiones' => '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>',
+        'bienestar' => '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+        'bibliotec' => '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M4 19a2 2 0 0 1 2-2h13"/>',
+        'internacionalizacion' => '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.8 3.8 5.8 3.8 9s-1.3 6.2-3.8 9c-2.5-2.8-3.8-5.8-3.8-9S9.5 5.8 12 3z"/>',
+        'laboratorio' => '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/>',
+        'talento' => '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 13.8c2 .8 3.5 3 3.5 6.2"/>',
+        'conocimiento' => '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.9V16h5v-.2c0-.8.4-1.5 1-1.9A6 6 0 0 0 12 3z"/>',
+        'docencia' => '<path d="M3 9l9-5 9 5-9 5-9-5z"/><path d="M7 11v4c0 1.7 2.2 3 5 3s5-1.3 5-3v-4"/>',
+        'documental' => '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>',
+        'tecnologica' => '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+        'planeacion' => '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+        'proyeccion' => '<path d="M7 11l3-3 3 2 4-4"/><path d="M3 21h18M6 21v-5M11 21v-8M16 21v-6"/>',
+    ];
+    $iconoProceso = function (string $nombre) use ($iconosProceso) {
+        $clave = \Illuminate\Support\Str::lower(\Illuminate\Support\Str::ascii($nombre));
+        foreach ($iconosProceso as $palabra => $svg) {
+            if (str_contains($clave, $palabra)) {
+                return $svg;
+            }
+        }
+
+        return '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>';
+    };
     $iconoDefecto = '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>';
 
     // Paso a abrir si el servidor devolvió errores.
@@ -194,7 +222,23 @@
                         <legend class="ug-step-title">¿Qué servicio recibiste?</legend>
                         <p class="ug-step-help">Elige el proceso, luego la dependencia y por último el servicio. Solo verás los servicios que se prestan a tu estamento.</p>
 
-                        <div class="ug-field">
+                        <p class="ug-subtitle"><b class="ug-num">1</b> Proceso</p>
+                        <div class="ug-chips ug-chips-process" role="radiogroup" aria-label="Proceso">
+                            @foreach ($procesos as $proceso)
+                                <button
+                                    type="button"
+                                    class="ug-chip ug-chip-process"
+                                    role="radio"
+                                    aria-checked="{{ (string) old('id_proceso') === (string) $proceso->id_proceso ? 'true' : 'false' }}"
+                                    data-proceso-chip="{{ $proceso->id_proceso }}"
+                                >
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $iconoProceso($proceso->nombre) !!}</svg>
+                                    <span>{{ $proceso->nombre }}</span>
+                                </button>
+                            @endforeach
+                        </div>
+
+                        <div class="ug-field ug-field-native">
                             <label for="id_proceso"><b class="ug-num">1</b> Proceso</label>
                             <select id="id_proceso" name="id_proceso" required>
                                 <option value="">Seleccione un proceso</option>

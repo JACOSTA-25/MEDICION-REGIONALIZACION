@@ -402,3 +402,24 @@ html:not(.js) .ug-actions [data-step-next] { display: none; }
 .ug-catalog-hint { margin: .9rem 0 0; padding: .6rem .85rem; border-radius: 10px; background: #FEF4E6; color: #8A5A12; font-size: .86rem; }
 .ug-field.is-auto select { border-color: var(--ug-teal-2); background-color: var(--ug-soft); }
 .ug-field.is-auto label::after { content: "seleccionada automáticamente"; margin-left: .3rem; color: var(--ug-teal-2); font-size: .72rem; font-weight: 500; }
+
+/* Procesos en botones */
+.ug-subtitle { display: flex; align-items: center; gap: .45rem; margin: 0 0 .5rem; font-size: .88rem; font-weight: 600; }
+html:not(.js) .ug-subtitle { display: none; }
+.ug-chips-process { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.ug-chip-process {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: .55rem;
+    min-height: 52px;
+    padding: .55rem .7rem;
+    border-radius: 12px;
+    text-align: left;
+}
+.ug-chip-process svg { flex-shrink: 0; width: 22px; height: 22px; }
+.ug-chip-process span { font-size: .8rem; font-weight: 500; line-height: 1.25; }
+.ug-chip-process[aria-checked="true"] span { font-weight: 700; }
+@media (max-width: 560px) {
+    .ug-chips-process { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ug-chip-process span { font-size: .76rem; }
+}

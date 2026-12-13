@@ -165,6 +165,23 @@
         markInvalid(programa, false);
         if (programa.value && screens[current].step === 1) advanceTimer = window.setTimeout(next, 350);
     });
+    // Procesos en botones con ícono que controlan el select real.
+    var processChips = Array.prototype.slice.call(form.querySelectorAll('[data-proceso-chip]'));
+    processChips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+            processChips.forEach(function (c) { c.setAttribute('aria-checked', c === chip ? 'true' : 'false'); });
+            if (proceso.value !== chip.dataset.procesoChip) {
+                proceso.value = chip.dataset.procesoChip;
+                proceso.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            showAlert('');
+            window.setTimeout(function () {
+                var target = dependencia.closest('.ug-field');
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 350);
+        });
+    });
+
     [proceso, dependencia, servicio].forEach(function (select) {
         select.addEventListener('change', function () { markInvalid(select, false); showAlert(''); });
     });
