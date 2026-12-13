@@ -1,3 +1,6 @@
+@php
+    $encuestaCss = public_path('assets/css/encuesta.css');
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
@@ -5,51 +8,54 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>Seleccion de sede</title>
+        <title>Selecciona tu sede | ELISA</title>
 
         <link rel="icon" type="image/webp" href="{{ asset('images/logo-uniguajira-seo-150x150.webp') }}">
         <link rel="apple-touch-icon" href="{{ asset('images/logo-uniguajira-seo-150x150.webp') }}">
+        <link rel="preconnect" href="https://fonts.bunny.net">
+        <link href="https://fonts.bunny.net/css?family=montserrat:600,700,800|roboto:400,500,700&display=swap" rel="stylesheet" />
 
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        <link rel="stylesheet" href="{{ asset('assets/css/encuesta.css') }}?v={{ is_file($encuestaCss) ? filemtime($encuestaCss) : '1' }}">
     </head>
-    <body class="min-h-screen bg-slate-950 text-white">
-        <div class="relative min-h-screen overflow-hidden">
-            <div class="absolute inset-0 bg-cover bg-center bg-no-repeat" style="background-image: url('{{ asset('images/fondo-uniguajira.jpeg') }}')"></div>
-            <div class="absolute inset-0 bg-gradient-to-br from-slate-950/90 via-slate-900/82 to-[#003c40]/76"></div>
-            <div class="absolute -left-20 top-16 h-72 w-72 rounded-full bg-[#7de7ea]/15 blur-3xl"></div>
-            <div class="absolute bottom-0 right-0 h-80 w-80 rounded-full bg-[#00a9ad]/20 blur-3xl"></div>
+    <body class="ug-survey-body">
+        <div class="ug-survey-bg" style="background-image: url('{{ asset('images/fondo-uniguajira.jpeg') }}')"></div>
 
-            <main class="relative mx-auto flex min-h-screen max-w-6xl items-center px-4 py-10 sm:px-6 lg:px-8">
-                <div class="w-full rounded-[2rem] border border-white/10 bg-white/10 p-8 shadow-2xl backdrop-blur">
-                    <div class="mx-auto max-w-2xl text-center">
-                        <p class="text-sm font-semibold uppercase tracking-[0.3em] text-[#c8f6f7]">Universidad de La Guajira</p>
-                        <h1 class="mt-4 text-4xl font-black tracking-tight sm:text-5xl">Selecciona tu sede</h1>
-                        <p class="mt-4 text-base leading-7 text-slate-200">
-                            La encuesta mantiene la misma estructura institucional, pero cada sede registra sus propios procesos,
-                            dependencias, servicios y programas.
-                        </p>
-                    </div>
+        <main class="ug-survey">
+            <header class="ug-survey-brand">
+                <img src="{{ asset('assets/images/logo-uniguajira-blanco.webp') }}" alt="Universidad de La Guajira" class="ug-survey-ug">
+                <span class="ug-survey-divider" aria-hidden="true"></span>
+                <img src="{{ asset('images/logo-elisa-blanco.png') }}" alt="ELISA" class="ug-survey-elisa">
+            </header>
 
-                    <div class="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-                        @foreach ($sedes as $sede)
-                            <a
-                                href="{{ route('survey.create', ['sede' => $sede->slug]) }}"
-                                class="group rounded-[2rem] border border-white/15 bg-white/10 p-6 transition hover:-translate-y-1 hover:border-[#9fecee] hover:bg-white/15"
-                            >
-                                <p class="text-xs font-semibold uppercase tracking-[0.25em] text-[#c8f6f7]">Encuesta institucional</p>
-                                <h2 class="mt-4 text-2xl font-black">{{ $sede->nombre }}</h2>
-                                <p class="mt-3 text-sm leading-6 text-slate-200">
-                                    Ingresa al mismo formulario institucional con los datos exclusivos de esta sede.
-                                </p>
-                                <span class="mt-6 inline-flex rounded-full border border-white/20 px-4 py-2 text-sm font-semibold text-white transition group-hover:border-[#9fecee] group-hover:text-[#c8f6f7]">
-                                    Continuar
-                                </span>
-                            </a>
-                        @endforeach
-                    </div>
+            <section class="ug-survey-card ug-sede-card" aria-labelledby="ug-sede-title">
+                <div class="ug-survey-head">
+                    <span class="ug-survey-sede">Encuesta de satisfacción del servicio</span>
+                    <h1 id="ug-sede-title">Selecciona tu sede</h1>
+                    <p>Elige la sede donde recibiste la atención. Tu opinión es anónima y toma menos de un minuto.</p>
                 </div>
-            </main>
-        </div>
+
+                <nav class="ug-sede-grid" aria-label="Sedes">
+                    @foreach ($sedes as $sede)
+                        <a href="{{ route('survey.create', ['sede' => $sede->slug]) }}" class="ug-sede">
+                            <span class="ug-sede-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+                            </span>
+                            <span class="ug-sede-text">
+                                <strong>{{ $sede->nombre }}</strong>
+                                <small>Responder encuesta</small>
+                            </span>
+                            <svg class="ug-sede-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                        </a>
+                    @endforeach
+                </nav>
+
+                <footer class="ug-survey-foot">
+                    <span>Cada sede tiene sus propios procesos, dependencias y servicios.</span>
+                    <span>Universidad de La Guajira · ELISA</span>
+                </footer>
+            </section>
+        </main>
     </body>
 </html>

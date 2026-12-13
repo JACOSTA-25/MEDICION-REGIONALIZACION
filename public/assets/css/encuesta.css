@@ -423,3 +423,53 @@ html:not(.js) .ug-subtitle { display: none; }
     .ug-chips-process { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ug-chip-process span { font-size: .76rem; }
 }
+
+/* Selección de sede */
+.ug-sede-card .ug-survey-head { text-align: center; }
+.ug-sede-card .ug-survey-head h1 { font-size: clamp(1.6rem, 4vw, 2.1rem); }
+.ug-sede-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem;
+    margin-top: 1.5rem;
+}
+.ug-sede {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+    padding: .95rem 1rem;
+    border: 1.5px solid var(--ug-line);
+    border-radius: 14px;
+    background: #fff;
+    color: var(--ug-ink);
+    text-decoration: none;
+    transition: border-color .2s, background .2s, transform .15s, box-shadow .2s;
+}
+.ug-sede:hover,
+.ug-sede:focus-visible {
+    border-color: var(--ug-teal-2);
+    background: var(--ug-soft);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -18px rgba(1, 97, 108, .7);
+    outline: none;
+}
+.ug-sede-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--ug-soft);
+    color: var(--ug-teal);
+}
+.ug-sede:hover .ug-sede-icon { background: var(--ug-teal); color: #fff; }
+.ug-sede-icon svg { width: 22px; height: 22px; }
+.ug-sede-text { display: grid; gap: .1rem; min-width: 0; flex: 1; }
+.ug-sede-text strong { font: 700 1rem 'Montserrat', sans-serif; }
+.ug-sede-text small { color: var(--ug-muted); font-size: .8rem; }
+.ug-sede-arrow { flex-shrink: 0; width: 20px; height: 20px; color: var(--ug-teal-2); transition: transform .2s; }
+.ug-sede:hover .ug-sede-arrow { transform: translateX(3px); }
+@media (max-width: 560px) {
+    .ug-sede-grid { grid-template-columns: 1fr; }
+}
