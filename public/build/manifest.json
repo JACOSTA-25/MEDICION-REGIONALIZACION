@@ -1,6 +1,6 @@
 {
-  "_statistics-vendor-CO_Eze-g.js": {
-    "file": "assets/statistics-vendor-CO_Eze-g.js",
+  "_statistics-vendor-CmxVH67N.js": {
+    "file": "assets/statistics-vendor-CmxVH67N.js",
     "name": "statistics-vendor"
   },
   "resources/css/app.css": {
@@ -25,12 +25,12 @@
     "isEntry": true
   },
   "resources/js/estadisticas/index.jsx": {
-    "file": "assets/index-B_SiHRb6.js",
+    "file": "assets/index-0iC-N5Ti.js",
     "name": "index",
     "src": "resources/js/estadisticas/index.jsx",
     "isEntry": true,
     "imports": [
-      "_statistics-vendor-CO_Eze-g.js"
+      "_statistics-vendor-CmxVH67N.js"
     ]
   }
 }

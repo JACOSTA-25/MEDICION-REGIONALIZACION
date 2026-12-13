@@ -1,15 +1,16 @@
 const FILE_SAFE_REGEX = /[^a-z0-9\-]+/gi;
 
+// Paleta categórica institucional validada (CVD y visión normal) para las distribuciones.
 export const CHART_COLORS = [
-    '#9C3A3A',
-    '#B45353',
-    '#D97706',
-    '#2563EB',
-    '#16A34A',
-    '#7C3AED',
-    '#0F766E',
-    '#E11D48',
+    '#008C9E',
+    '#E8912A',
+    '#C4544A',
+    '#29A9C9',
+    '#7A5FB0',
+    '#6E8A1F',
 ];
+
+export const OTHERS_COLOR = '#A7B4BB';
 
 export function formatNumber(value) {
     return Number(value ?? 0).toLocaleString('es-CO');
