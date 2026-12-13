@@ -12,7 +12,7 @@
     position: absolute;
     left: 0;
     right: 0;
-    height: 30px;
+    height: 34px;
     pointer-events: none;
     z-index: 5;
     overflow: hidden;
@@ -30,7 +30,7 @@
 }
 
 .ug-auth-hero .ug-xmas-lights { top: 0; }
-.ms-header .ug-xmas-lights { bottom: -22px; height: 26px; }
+.ms-header .ug-xmas-lights { bottom: -26px; height: 30px; }
 
 /* Gorro sobre el logo */
 .ug-xmas-hat-wrap { position: relative; display: inline-block; line-height: 0; }

@@ -38,14 +38,14 @@
         for (var bx = spacing / 2; bx < width; bx += spacing, i++) {
             var color = BULB_COLORS[i % BULB_COLORS.length];
             svg += '<g class="bulb" style="color:' + color + '">' +
-                '<rect class="cap" x="' + (bx - 2.5) + '" y="9" width="5" height="4" rx="1"/>' +
-                '<ellipse cx="' + bx + '" cy="18" rx="4.2" ry="6" fill="' + color + '"/>' +
+                '<rect class="cap" x="' + (bx - 3) + '" y="9" width="6" height="5" rx="1.2"/>' +
+                '<ellipse cx="' + bx + '" cy="20.5" rx="5.4" ry="7.6" fill="' + color + '"/>' +
                 '</g>';
         }
         var div = document.createElement('div');
         div.className = 'ug-xmas-lights';
         div.setAttribute('aria-hidden', 'true');
-        div.innerHTML = '<svg viewBox="0 0 ' + width + ' 30" preserveAspectRatio="xMinYMin slice">' + svg + '</svg>';
+        div.innerHTML = '<svg viewBox="0 0 ' + width + ' 34" preserveAspectRatio="xMinYMin slice">' + svg + '</svg>';
         if (getComputedStyle(container).position === 'static') container.style.position = 'relative';
         container.appendChild(div);
     }
