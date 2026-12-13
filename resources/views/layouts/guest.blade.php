@@ -202,12 +202,48 @@
                 flex: 1;
                 align-items: center;
                 justify-content: center;
-                padding: 2.5rem 1.5rem;
+                padding: 2.5rem 1.25rem;
+                background:
+                    radial-gradient(circle at 85% 10%, rgba(41, 177, 204, 0.14), transparent 45%),
+                    radial-gradient(circle at 10% 95%, rgba(245, 165, 56, 0.10), transparent 40%),
+                    linear-gradient(180deg, #eef6f7 0%, #e3eff1 100%);
             }
 
             .ug-auth-panel {
+                position: relative;
                 width: 100%;
-                max-width: 25rem;
+                max-width: 28rem;
+                overflow: hidden;
+                padding: 2.5rem 2.25rem 2rem;
+                border: 1px solid rgba(4, 125, 139, 0.18);
+                border-radius: 1.25rem;
+                background: linear-gradient(180deg, #ffffff 0%, #fbfdfd 100%);
+                box-shadow:
+                    inset 0 1px 0 #ffffff,
+                    inset 0 -3px 0 rgba(1, 97, 108, 0.06),
+                    0 1px 2px rgba(3, 9, 15, 0.06),
+                    0 8px 16px -8px rgba(1, 60, 68, 0.18),
+                    0 32px 64px -24px rgba(1, 60, 68, 0.38);
+            }
+
+            .ug-auth-panel::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 5px;
+                background: linear-gradient(90deg, var(--ug-teal-dark), var(--ug-teal) 45%, var(--ug-cyan) 75%, var(--ug-orange));
+            }
+
+            .ug-auth-panel .ug-input {
+                box-shadow: inset 0 1px 2px rgba(3, 9, 15, 0.06);
+            }
+
+            @media (max-width: 480px) {
+                .ug-auth-panel {
+                    padding: 2rem 1.35rem 1.6rem;
+                }
             }
 
             @media (min-width: 1024px) {
@@ -289,7 +325,8 @@
                 color: #8a979f;
             }
 
-            .ug-input:focus {
+            .ug-input:focus,
+            .ug-auth-panel .ug-input:focus {
                 outline: none;
                 border-color: var(--ug-teal-2);
                 box-shadow: 0 0 0 3px rgba(4, 125, 139, 0.15);
