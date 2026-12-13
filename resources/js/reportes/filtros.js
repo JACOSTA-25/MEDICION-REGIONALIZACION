@@ -47,6 +47,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
             pdfButton.disabled = !enabled;
             pdfButton.setAttribute('aria-disabled', enabled ? 'false' : 'true');
+
+            const pdfNote = document.querySelector('[data-report-pdf-note]');
+
+            if (pdfNote) {
+                pdfNote.textContent = enabled
+                    ? 'Conclusion confirmada. Ya puedes descargar el PDF.'
+                    : 'Genera y confirma la conclusion para habilitar la descarga del PDF.';
+            }
+        };
+
+        // Tras confirmar la conclusion, lleva al usuario de vuelta al boton de descarga.
+        const scrollToPdfButton = () => {
+            if (!pdfButton || pdfButton.disabled) {
+                return;
+            }
+
+            window.setTimeout(() => {
+                pdfButton.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                pdfButton.classList.remove('is-ready');
+                void pdfButton.offsetWidth;
+                pdfButton.classList.add('is-ready');
+                pdfButton.focus({ preventScroll: true });
+                window.setTimeout(() => pdfButton.classList.remove('is-ready'), 2600);
+            }, 450);
         };
 
         const createPlaceholder = (label) => {
@@ -352,6 +376,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 conclusionTextarea.value = conclusion;
                 setPdfButtonEnabled(true);
                 setConclusionStatus('Conclusion generada y confirmada. Ya puedes descargar el PDF o editar el texto y volver a oprimir Concluir.', 'success');
+                scrollToPdfButton();
             } catch (error) {
                 setPdfButtonEnabled(false);
                 const message = error instanceof Error ? error.message : 'No fue posible generar la conclusion.';
@@ -493,12 +518,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     confirmedConclusion = currentValue;
                     setPdfButtonEnabled(true);
                     setConclusionStatus('Conclusion confirmada. El PDF se descargara con esta version editada.', 'success');
+                    scrollToPdfButton();
                     return;
                 }
 
                 if (currentValue !== '' && currentValue === confirmedConclusion) {
                     setPdfButtonEnabled(true);
                     setConclusionStatus('La conclusion ya esta confirmada para el PDF.', 'success');
+                    scrollToPdfButton();
                     return;
                 }
 
