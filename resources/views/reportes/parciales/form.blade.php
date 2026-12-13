@@ -206,7 +206,7 @@
                             {{ $filterError }}
                         </div>
                     @elseif ($showConclusionConfirmation)
-                        <p class="ms-form-note ms-form-note-highlight">
+                        <p class="ms-form-note ms-form-note-highlight" data-report-pdf-note>
                             Genera y confirma la conclusion para habilitar la descarga del PDF.
                         </p>
                     @elseif (filled($pdfUnavailableReason ?? null))
