@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Panel;
 
 use App\Http\Controllers\Controller;
 use App\Models\ReportingQuarter;
+use App\Services\Panel\ServicioIndicadoresPanel;
 use App\Services\Reportes\ServicioTrimestresReporte;
 use App\Services\Sedes\ServicioSedes;
 use Carbon\CarbonImmutable;
@@ -18,6 +19,7 @@ class PanelController extends Controller
     public function __construct(
         private readonly ServicioTrimestresReporte $reportingQuarterService,
         private readonly ServicioSedes $sedeService,
+        private readonly ServicioIndicadoresPanel $indicadoresService,
     ) {}
 
     public function index(Request $request): View
@@ -43,6 +45,7 @@ class PanelController extends Controller
                 ->all(),
             'quarterScopeLabel' => $this->sedeService->selectionLabel($selectedSedeId),
             'selectedSedeId' => $selectedSedeId,
+            'indicadores' => $this->indicadoresService->build($request->user(), $selectedSedeId),
         ]);
     }
 

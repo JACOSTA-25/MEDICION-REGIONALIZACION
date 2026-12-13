@@ -3,13 +3,16 @@
     $sedeService = app(\App\Services\Sedes\ServicioSedes::class);
     $availableSedes = $sedeService->visibleTo($user);
     $selectedScopeSedeId = $sedeService->resolveForRequest($user, request());
-    $initial = mb_substr((string) ($user->nombre ?? 'U'), 0, 1);
+    $initialTokens = collect(preg_split('/\s+/', trim((string) ($user->nombre ?? 'U'))))
+        ->filter(fn ($t) => $t !== '' && ! str_ends_with($t, '.'))
+        ->values();
+    $initial = mb_strtoupper(mb_substr((string) ($initialTokens->first() ?? 'U'), 0, 1));
     $scopeLabel = $user->hasGlobalSedeAccess()
         ? 'Acceso global - '.$sedeService->selectionLabel($selectedScopeSedeId)
         : ($user->sede?->nombre ?? 'Sin sede asignada');
 @endphp
 
-<header class="ms-header">
+<header class="ms-header menu-toggle" id="ms-header">
     <div class="left">
         <div class="ms-menu-container" onclick="window.MSLayout.toggleSidebar()">
             <div class="ms-menu menu-toggle" id="ms-menu">
@@ -19,9 +22,10 @@
             </div>
         </div>
 
-        <a class="ms-brand" href="{{ route('dashboard') }}" title="Ir al inicio">
-            <img src="{{ asset('assets/images/logo-uniguajira-blanco.webp') }}" alt="Logo Uniguajira">
-        </a>
+        <div class="ms-header-title">
+            <b>ELISA</b>
+            <span>Evaluación en Línea de Satisfacción y Atención al Usuario</span>
+        </div>
     </div>
 
     <div class="ms-right" x-data="{ open: false }">
@@ -58,14 +62,14 @@
 
             <a href="{{ route('profile.edit') }}#cambiar-contrasena" class="item">
                 <img class="icon" src="{{ asset('assets/icons/password.svg') }}" alt="Cambiar contrasena">
-                Cambiar contrasena
+                Cambiar contraseña
             </a>
 
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
                 <button type="submit">
                     <img class="icon" src="{{ asset('assets/icons/cerrarSesion.svg') }}" alt="Cerrar sesion">
-                    Cerrar sesion
+                    Cerrar sesión
                 </button>
             </form>
         </div>

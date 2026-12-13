@@ -39,9 +39,9 @@ class PanelTest extends TestCase
         $this->actingAs($user)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Codigo QR de la encuesta')
+            ->assertSee('Código QR de la encuesta')
             ->assertSee('Descargar QR')
-            ->assertSee('Copiar link');
+            ->assertSee('Copiar enlace');
     }
 
     public function test_global_users_see_the_global_sede_switcher_in_the_navbar(): void

@@ -1,0 +1,701 @@
+/*
+ * Tema institucional de ELISA (paleta Uniguajira).
+ * Se carga después de app.css, navbar.css y sidebar.css, así que no requiere recompilar public/build.
+ */
+
+:root {
+    --ug-teal: #01616c;
+    --ug-teal-dark: #054f59;
+    --ug-teal-2: #047d8b;
+    --ug-cyan: #29b1cc;
+    --ug-orange: #f5a538;
+    --ug-red: #cc5e50;
+    --ug-ink: #03090f;
+    --ug-muted: #4a5560;
+    --ug-bg: #f4f8f9;
+    --ug-soft: #e8f4f6;
+    --ug-line: #d3e5e9;
+
+    /* Variables que ya usa app.css: se re-mapean a la paleta institucional. */
+    --ms-primary: #01616c;
+    --ms-primary-hover: #054f59;
+    --ms-primary-active: #043f47;
+    --ms-primary-strong: #054f59;
+    --ms-primary-soft: #e8f4f6;
+    --ms-primary-soft-alt: #d9edf0;
+    --ms-primary-border: #a9d3d9;
+    --ms-primary-pale: #f4f8f9;
+    --ms-primary-pale-alt: #ecf6f7;
+
+    --ug-sidebar-open: 16.75rem;
+    --ug-sidebar-closed: 4.5rem;
+    --ug-header-h: 4rem;
+}
+
+body {
+    background: var(--ug-bg);
+    color: var(--ug-ink);
+    font-family: 'Roboto', ui-sans-serif, system-ui, sans-serif;
+}
+
+h1, h2, h3,
+.ms-topbar h1,
+.ms-report-card-header h2,
+.ms-btn {
+    font-family: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ---------- Menú lateral ---------- */
+
+.ms-sidebar {
+    top: 0;
+    margin-top: 0;
+    height: 100vh;
+    width: var(--ug-sidebar-closed);
+    z-index: 300;
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem 0 0;
+    border-right: 0;
+    color: #fff;
+    background: linear-gradient(180deg, #054f59 0%, #01616c 58%, #04545e 100%);
+    box-shadow: 4px 0 24px -12px rgba(1, 40, 46, 0.55);
+    overflow-x: hidden;
+}
+
+.ms-sidebar::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 4px;
+    background: linear-gradient(180deg, var(--ug-cyan), var(--ug-orange), var(--ug-red));
+    pointer-events: none;
+}
+
+.ms-sidebar.menu-toggle {
+    width: var(--ug-sidebar-open);
+}
+
+.ms-sidebar-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 0 1.1rem 1.25rem;
+    padding: 0 0 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    text-decoration: none;
+}
+
+.ms-sidebar-ug {
+    display: block;
+    height: 2.6rem;
+    width: auto;
+    max-width: none;
+    align-self: flex-start;
+}
+
+.ms-sidebar-elisa {
+    display: block;
+    width: 10rem;
+    height: auto;
+}
+
+.ms-sidebar:not(.menu-toggle) .ms-sidebar-brand {
+    visibility: hidden;
+    height: 0;
+    margin-bottom: 0.5rem;
+    padding: 0;
+    border: 0;
+}
+
+.ms-sidebar nav {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.ms-sidebar ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+}
+
+.ms-sidebar a:not(.ms-sidebar-brand) {
+    gap: 0.9rem;
+    margin: 0 0.75rem;
+    padding: 0.72rem 0.8rem;
+    border-radius: 0.65rem;
+    color: rgba(255, 255, 255, 0.84);
+    font-size: 0.92rem;
+    font-weight: 500;
+}
+
+.ms-sidebar a:not(.ms-sidebar-brand):hover {
+    background: rgba(255, 255, 255, 0.09);
+    color: #fff;
+}
+
+.ms-sidebar a.selected,
+.ms-sidebar a.selected:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    font-weight: 600;
+    box-shadow: inset 3px 0 0 var(--ug-orange);
+}
+
+.ms-sidebar .icon {
+    width: 1.3rem;
+}
+
+.ms-sidebar .icon img {
+    width: 1.3rem;
+    height: 1.3rem;
+    filter: brightness(0) invert(1);
+    opacity: 0.88;
+}
+
+.ms-sidebar-user {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin: 0.75rem 0.75rem 0;
+    padding: 0.9rem 0.25rem 1.1rem 0.45rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.ms-sidebar-avatar {
+    display: grid;
+    flex: none;
+    width: 2.3rem;
+    height: 2.3rem;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--ug-orange);
+    color: var(--ug-ink);
+    font: 700 0.8rem 'Montserrat', sans-serif;
+}
+
+.ms-sidebar-user-text {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    line-height: 1.25;
+}
+
+.ms-sidebar-user-text b {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.ms-sidebar-user-text small {
+    font-size: 0.74rem;
+    opacity: 0.75;
+}
+
+/* ---------- Barra superior ---------- */
+
+.ms-header {
+    left: var(--ug-sidebar-closed);
+    width: auto;
+    right: 0;
+    height: var(--ug-header-h);
+    align-items: center;
+    padding: 0 1.5rem;
+    border-bottom: 1px solid var(--ug-line);
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8), 0 6px 18px -14px rgba(1, 60, 68, 0.35);
+    transition: left 0.45s ease;
+}
+
+.ms-header.menu-toggle {
+    left: var(--ug-sidebar-open);
+}
+
+.ms-menu div {
+    background-color: var(--ug-teal);
+}
+
+.ms-header-title {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.ms-header-title b {
+    font: 700 0.95rem 'Montserrat', sans-serif;
+    letter-spacing: 0.06em;
+    color: var(--ug-teal);
+}
+
+.ms-header-title span {
+    font-size: 0.78rem;
+    color: var(--ug-muted);
+}
+
+.ms-sede-switcher {
+    color: var(--ug-ink);
+}
+
+.ms-sede-switcher label {
+    color: var(--ug-muted);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+}
+
+.ms-sede-switcher select {
+    border: 1px solid #c9dadf;
+    border-radius: 0.65rem;
+    background-color: #f6fbfb;
+    color: var(--ug-teal);
+    font-weight: 600;
+}
+
+.ms-sede-switcher select:focus {
+    border-color: var(--ug-teal-2);
+    box-shadow: 0 0 0 3px rgba(4, 125, 139, 0.15);
+}
+
+.ms-user-btn {
+    color: var(--ug-ink);
+}
+
+.ms-user-name {
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.ms-user-avatar {
+    width: 2.4rem;
+    height: 2.4rem;
+    border: 0;
+    background: var(--ug-orange);
+    color: var(--ug-ink);
+    font-family: 'Montserrat', sans-serif;
+    box-shadow: 0 6px 14px -8px rgba(245, 165, 56, 0.9);
+}
+
+.ms-user-menu {
+    top: 3.4rem;
+    border-color: var(--ug-line);
+    border-radius: 0.8rem;
+    box-shadow: 0 18px 40px -20px rgba(1, 60, 68, 0.45);
+}
+
+/* ---------- Área de contenido ---------- */
+
+.ms-main {
+    margin-top: var(--ug-header-h);
+    margin-left: var(--ug-sidebar-closed);
+    background: var(--ug-bg);
+}
+
+.ms-main.menu-toggle {
+    margin-left: var(--ug-sidebar-open);
+}
+
+.ms-content-shell {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.ms-topbar {
+    padding: 0.25rem 0 1.1rem;
+    border-bottom: 0;
+    background: transparent;
+}
+
+.ms-topbar h1 {
+    color: var(--ug-ink);
+    font-size: 1.55rem;
+    font-weight: 700;
+}
+
+.ms-topbar p {
+    margin-top: 0.2rem;
+    color: var(--ug-muted);
+    font-size: 0.9rem;
+}
+
+.ms-panel-body {
+    padding: 0;
+}
+
+/* Tarjetas con relieve (mismo lenguaje del inicio de sesión) */
+.ms-report-card,
+.ms-statistics-chart-card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(4, 125, 139, 0.16) !important;
+    border-radius: 1rem !important;
+    background: linear-gradient(180deg, #ffffff 0%, #fcfefe 100%) !important;
+    box-shadow:
+        inset 0 1px 0 #ffffff,
+        inset 0 -3px 0 rgba(1, 97, 108, 0.05),
+        0 1px 2px rgba(3, 9, 15, 0.05),
+        0 18px 40px -26px rgba(1, 60, 68, 0.38) !important;
+}
+
+.ms-report-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--ug-teal-dark), var(--ug-teal) 45%, var(--ug-cyan) 75%, var(--ug-orange));
+}
+
+.ms-report-card-header h2 {
+    color: var(--ug-ink);
+    font-size: 1.05rem;
+}
+
+.ms-report-card-header p {
+    color: var(--ug-muted);
+}
+
+.ms-btn {
+    border-radius: 0.65rem;
+    font-size: 0.86rem;
+    letter-spacing: 0.01em;
+}
+
+.ms-btn-primary {
+    box-shadow: 0 10px 22px -14px rgba(1, 97, 108, 0.9);
+}
+
+.ms-btn-secondary {
+    border: 1px solid #c9dfe3;
+    background: #f6fbfb;
+    color: var(--ug-teal);
+}
+
+.ms-btn-secondary:hover:not(:disabled) {
+    border-color: var(--ug-teal-2);
+    background: var(--ug-soft);
+    color: var(--ug-teal-dark);
+}
+
+.ms-data-table thead th {
+    background: var(--ug-soft);
+    color: var(--ug-teal-dark);
+}
+
+/* ---------- Inicio ---------- */
+
+.ug-home {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+}
+
+.ug-hello {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.ug-eyebrow {
+    margin: 0;
+    color: var(--ug-teal-2);
+    font: 600 0.72rem 'Montserrat', sans-serif;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.ug-hello h1 {
+    margin: 0.3rem 0 0;
+    font-size: 1.8rem;
+    font-weight: 700;
+}
+
+.ug-hello-sub {
+    margin: 0.3rem 0 0;
+    color: var(--ug-muted);
+}
+
+.ug-btn-ghost {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    height: 2.6rem;
+    padding: 0 1.1rem;
+    border: 1px solid #b9d7dc;
+    border-radius: 0.65rem;
+    background: #fff;
+    color: var(--ug-teal);
+    font: 600 0.85rem 'Montserrat', sans-serif;
+    text-decoration: none;
+}
+
+.ug-btn-ghost:hover {
+    background: var(--ug-soft);
+}
+
+.ug-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.ug-kpi {
+    min-width: 0;
+    padding: 1rem 1.15rem;
+    border: 1px solid rgba(4, 125, 139, 0.14);
+    border-left: 4px solid var(--ug-teal);
+    border-radius: 0.9rem;
+    background: #fff;
+    box-shadow: inset 0 1px 0 #fff, 0 12px 30px -22px rgba(1, 60, 68, 0.45);
+}
+
+.ug-kpi:nth-child(2) { border-left-color: var(--ug-cyan); }
+.ug-kpi:nth-child(3) { border-left-color: var(--ug-orange); }
+.ug-kpi:nth-child(4) { border-left-color: var(--ug-red); }
+
+.ug-kpi span {
+    display: block;
+    color: var(--ug-muted);
+    font-size: 0.78rem;
+}
+
+.ug-kpi b {
+    display: block;
+    margin-top: 0.35rem;
+    font: 700 1.75rem 'Montserrat', sans-serif;
+    color: var(--ug-ink);
+}
+
+.ug-kpi b small {
+    color: var(--ug-muted);
+    font-size: 0.9rem;
+}
+
+.ug-kpi b.is-text {
+    overflow: hidden;
+    margin-top: 0.55rem;
+    font-size: 1.2rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ug-kpi em {
+    display: block;
+    margin-top: 0.15rem;
+    color: var(--ug-muted);
+    font-size: 0.78rem;
+    font-style: normal;
+}
+
+.ug-kpi em.is-up { color: #1f8a5b; }
+.ug-kpi em.is-down { color: #b24a3d; }
+
+.ug-kpi-bar {
+    height: 6px;
+    margin-top: 0.55rem;
+    border-radius: 4px;
+    background: #e3eff1;
+}
+
+.ug-kpi-bar i {
+    display: block;
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--ug-teal), var(--ug-cyan));
+}
+
+.ug-home-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 1.15rem;
+}
+
+.ug-card {
+    margin: 0;
+}
+
+.ug-qr {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin-top: 1rem;
+}
+
+.ug-qr-image {
+    flex: none;
+    padding: 0.5rem;
+    border: 1px solid var(--ug-line);
+    border-radius: 0.8rem;
+    background: #fff;
+}
+
+.ug-qr-image img {
+    display: block;
+    width: 9.5rem;
+    height: 9.5rem;
+}
+
+.ug-qr-actions {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.ug-qr-actions .ms-btn {
+    width: 100%;
+}
+
+.ug-qr-mini {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.ug-qr-mini a,
+.ug-qr-mini button {
+    flex: 1;
+    padding: 0.5rem 0;
+    border: 1px solid #c9dfe3;
+    border-radius: 0.55rem;
+    background: #f6fbfb;
+    color: var(--ug-teal);
+    font-size: 0.78rem;
+    font-weight: 500;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.ug-qr-mini a:hover,
+.ug-qr-mini button:hover {
+    border-color: var(--ug-teal-2);
+    background: var(--ug-soft);
+}
+
+.ug-qr-link {
+    overflow: hidden;
+    padding: 0.4rem 0.6rem;
+    border-radius: 0.45rem;
+    background: var(--ug-soft);
+    color: var(--ug-muted);
+    font-size: 0.74rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ug-modules {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.ug-module {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.85rem;
+    border: 1px solid #d6e8eb;
+    border-radius: 0.8rem;
+    background: linear-gradient(180deg, #fff, #f6fbfb);
+    color: var(--ug-ink);
+    text-decoration: none;
+    transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+
+.ug-module:hover {
+    border-color: var(--ug-teal-2);
+    box-shadow: 0 12px 24px -18px rgba(1, 60, 68, 0.6);
+    transform: translateY(-1px);
+}
+
+.ug-module-icon {
+    display: grid;
+    width: 2.2rem;
+    height: 2.2rem;
+    margin-bottom: 0.35rem;
+    place-items: center;
+    border-radius: 0.6rem;
+    background: var(--ug-soft);
+}
+
+.ug-module-icon img {
+    width: 1.2rem;
+    height: 1.2rem;
+    /* Tiñe los íconos al verde azulado institucional */
+    filter: brightness(0) saturate(100%) invert(26%) sepia(66%) saturate(1180%) hue-rotate(158deg) brightness(92%) contrast(99%);
+}
+
+.ug-module b {
+    font: 600 0.88rem 'Montserrat', sans-serif;
+}
+
+.ug-module small {
+    color: var(--ug-muted);
+    font-size: 0.76rem;
+}
+
+@media (max-width: 1200px) {
+    .ug-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ug-home-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .ms-header,
+    .ms-header.menu-toggle {
+        left: 0;
+    }
+
+    .ms-sidebar {
+        top: var(--ug-header-h);
+        height: calc(100vh - var(--ug-header-h));
+        width: var(--ug-sidebar-open);
+    }
+
+    .ms-main,
+    .ms-main.menu-toggle {
+        margin-left: 0;
+    }
+
+    .ms-header-title span {
+        display: none;
+    }
+
+    .ug-hello {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .ug-qr {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .ug-qr-image {
+        align-self: center;
+    }
+}
+
+@media (max-width: 520px) {
+    .ug-kpis,
+    .ug-modules {
+        grid-template-columns: 1fr;
+    }
+}
