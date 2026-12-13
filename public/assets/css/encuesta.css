@@ -398,3 +398,7 @@ html:not(.js) .ug-actions [data-step-next] { display: none; }
     background-position: right .9rem center;
     background-size: 18px;
 }
+
+.ug-catalog-hint { margin: .9rem 0 0; padding: .6rem .85rem; border-radius: 10px; background: #FEF4E6; color: #8A5A12; font-size: .86rem; }
+.ug-field.is-auto select { border-color: var(--ug-teal-2); background-color: var(--ug-soft); }
+.ug-field.is-auto label::after { content: "seleccionada automáticamente"; margin-left: .3rem; color: var(--ug-teal-2); font-size: .72rem; font-weight: 500; }

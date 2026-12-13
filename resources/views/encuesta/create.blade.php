@@ -192,7 +192,7 @@
                     {{-- Paso 2: servicio recibido --}}
                     <fieldset class="ug-step" data-step="2">
                         <legend class="ug-step-title">¿Qué servicio recibiste?</legend>
-                        <p class="ug-step-help">Elige el proceso, luego la dependencia y por último el servicio.</p>
+                        <p class="ug-step-help">Elige el proceso, luego la dependencia y por último el servicio. Solo verás los servicios que se prestan a tu estamento.</p>
 
                         <div class="ug-field">
                             <label for="id_proceso"><b class="ug-num">1</b> Proceso</label>
@@ -238,6 +238,8 @@
                                 <p class="ug-error">{{ $message }}</p>
                             @enderror
                         </div>
+
+                        <p class="ug-catalog-hint" data-catalog-hint hidden></p>
                     </fieldset>
 
                     {{-- Paso 3: calificación, una pregunta a la vez --}}

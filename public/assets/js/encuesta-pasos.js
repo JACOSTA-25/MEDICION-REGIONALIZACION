@@ -172,6 +172,34 @@
         if (servicio.value && screens[current].step === 2) advanceTimer = window.setTimeout(next, 450);
     });
 
+    // Las listas de dependencias y servicios llegan filtradas por proceso, dependencia y estamento.
+    // Si solo hay una opción (por ejemplo, un proceso con una sola dependencia), se elige sola.
+    var hint = form.querySelector('[data-catalog-hint]');
+    function realOptions(select) {
+        return Array.prototype.filter.call(select.options, function (o) { return o.value !== ''; });
+    }
+    function setHint(message) {
+        if (!hint) return;
+        hint.textContent = message || '';
+        hint.hidden = !message;
+    }
+    function watchCatalog(select, emptyMessage) {
+        new MutationObserver(function () {
+            var options = realOptions(select);
+            if (options.length === 1 && !select.value) {
+                select.value = options[0].value;
+                select.closest('.ug-field').classList.add('is-auto');
+                select.dispatchEvent(new Event('change', { bubbles: true }));
+            } else {
+                select.closest('.ug-field').classList.remove('is-auto');
+            }
+            var parentChosen = select === dependencia ? !!proceso.value : !!dependencia.value;
+            setHint(parentChosen && options.length === 0 ? emptyMessage : '');
+        }).observe(select, { childList: true });
+    }
+    watchCatalog(dependencia, 'Este proceso no tiene servicios para tu estamento. Elige otro proceso o revisa tu respuesta del paso 1.');
+    watchCatalog(servicio, 'Esta dependencia no tiene servicios para tu estamento. Elige otra dependencia.');
+
     // Al elegir una carita, pasa sola a la siguiente pregunta.
     questions.forEach(function (q) {
         q.addEventListener('change', function () {
