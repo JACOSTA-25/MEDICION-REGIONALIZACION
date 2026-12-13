@@ -2,7 +2,7 @@
 (function () {
     var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var STORAGE_KEY = 'elisa-nieve';
-    var BULB_COLORS = ['#F5A538', '#CC5E50', '#29B1CC', '#FFFFFF', '#7BC67E'];
+    var BULB_COLORS = ['#FF4D4D', '#FFC53D', '#3FD06B', '#38B6FF', '#FF8A3D', '#C77DFF'];
 
     var HAT_SVG =
         '<svg viewBox="0 0 64 56" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
@@ -28,26 +28,54 @@
 
     function addLights(container) {
         if (!container || container.querySelector('.ug-xmas-lights')) return;
-        var width = 1200, spacing = 42, svg = '';
-        svg += '<path class="wire" d="';
-        for (var x = 0; x <= width; x += spacing) {
-            svg += (x === 0 ? 'M' : 'Q' + (x - spacing / 2) + ' 14 ') + x + ' 4 ';
+        var width = 1400, spacing = 56, sag = 16, top = 4, svg = '';
+        var defs = '<defs>' +
+            '<filter id="ugx-glow" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="5"/></filter>' +
+            '<linearGradient id="ugx-cap" x1="0" x2="1"><stop offset="0" stop-color="#6B6F72"/><stop offset=".45" stop-color="#E4E7E9"/><stop offset="1" stop-color="#5A5E61"/></linearGradient>';
+        BULB_COLORS.forEach(function (color, index) {
+            defs += '<radialGradient id="ugx-b' + index + '" cx=".38" cy=".3" r=".85">' +
+                '<stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/>' +
+                '<stop offset=".28" stop-color="' + color + '"/>' +
+                '<stop offset="1" stop-color="' + shade(color, -0.35) + '"/></radialGradient>';
+        });
+        defs += '</defs>';
+
+        // Cable con caída entre postes y bombillos colgando en el punto más bajo de cada tramo.
+        var wire = 'M0 ' + top;
+        for (var x = spacing; x <= width; x += spacing) {
+            wire += ' Q' + (x - spacing / 2) + ' ' + (top + sag * 2) + ' ' + x + ' ' + top;
         }
-        svg += '"/>';
+        svg += '<path d="' + wire + '" fill="none" stroke="#173B33" stroke-width="2.2" stroke-linecap="round"/>';
+        svg += '<path d="' + wire + '" fill="none" stroke="#2F6B5A" stroke-width="1" stroke-dasharray="3 3" opacity=".8"/>';
+
         var i = 0;
         for (var bx = spacing / 2; bx < width; bx += spacing, i++) {
-            var color = BULB_COLORS[i % BULB_COLORS.length];
-            svg += '<g class="bulb" style="color:' + color + '">' +
-                '<rect class="cap" x="' + (bx - 2.5) + '" y="9" width="5" height="4" rx="1"/>' +
-                '<ellipse cx="' + bx + '" cy="18" rx="4.2" ry="6" fill="' + color + '"/>' +
+            var ci = i % BULB_COLORS.length;
+            var color = BULB_COLORS[ci];
+            var by = top + sag; // punto más bajo de la curva
+            var tilt = (i % 2 === 0 ? -8 : 8);
+            svg += '<g class="bulb" transform="translate(' + bx + ' ' + by + ') rotate(' + tilt + ')">' +
+                '<ellipse class="halo" cx="0" cy="17" rx="11" ry="13" fill="' + color + '" filter="url(#ugx-glow)"/>' +
+                '<rect x="-3.6" y="0" width="7.2" height="7" rx="1.6" fill="url(#ugx-cap)"/>' +
+                '<path d="M0 6.5 C7.5 9 8.6 17 6.4 23 C5 27.5 2.2 30.5 0 31.5 C-2.2 30.5 -5 27.5 -6.4 23 C-8.6 17 -7.5 9 0 6.5 Z" fill="url(#ugx-b' + ci + ')"/>' +
+                '<ellipse cx="-2.6" cy="14" rx="1.6" ry="4.2" fill="#FFFFFF" opacity=".75" transform="rotate(14 -2.6 14)"/>' +
                 '</g>';
         }
+
         var div = document.createElement('div');
         div.className = 'ug-xmas-lights';
         div.setAttribute('aria-hidden', 'true');
-        div.innerHTML = '<svg viewBox="0 0 ' + width + ' 30" preserveAspectRatio="xMinYMin slice">' + svg + '</svg>';
+        div.innerHTML = '<svg viewBox="0 0 ' + width + ' 58" preserveAspectRatio="xMinYMin slice">' + defs + svg + '</svg>';
         if (getComputedStyle(container).position === 'static') container.style.position = 'relative';
         container.appendChild(div);
+        document.body.classList.add('ug-xmas-on');
+    }
+
+    function shade(hex, amount) {
+        var n = parseInt(hex.slice(1), 16);
+        var r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+        var f = function (c) { return Math.max(0, Math.min(255, Math.round(c * (1 + amount)))); };
+        return '#' + ((1 << 24) + (f(r) << 16) + (f(g) << 8) + f(b)).toString(16).slice(1);
     }
 
     function startSnow() {
