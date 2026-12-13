@@ -545,5 +545,6 @@
                 logo.addEventListener('pointercancel', release);
             })();
         </script>
+        @include('partials.navidad')
     </body>
 </html>

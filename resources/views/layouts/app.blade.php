@@ -92,5 +92,6 @@
                 resetInactivityTimer();
             })();
         </script>
+        @include('partials.navidad')
     </body>
 </html>
