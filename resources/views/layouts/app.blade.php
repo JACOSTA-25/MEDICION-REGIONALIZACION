@@ -15,15 +15,18 @@
             $sidebarCssPath = public_path('assets/css/components/sidebar.css');
             $navbarCssVersion = file_exists($navbarCssPath) ? filemtime($navbarCssPath) : time();
             $sidebarCssVersion = file_exists($sidebarCssPath) ? filemtime($sidebarCssPath) : time();
+            $temaCssPath = public_path('assets/css/components/tema-elisa.css');
+            $temaCssVersion = file_exists($temaCssPath) ? filemtime($temaCssPath) : time();
         @endphp
 
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600;700&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=montserrat:600,700|roboto:400,500,700&display=swap" rel="stylesheet" />
         <link rel="stylesheet" href="{{ asset('assets/css/components/navbar.css').'?v='.$navbarCssVersion }}">
         <link rel="stylesheet" href="{{ asset('assets/css/components/sidebar.css').'?v='.$sidebarCssVersion }}">
 
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        <link rel="stylesheet" href="{{ asset('assets/css/components/tema-elisa.css').'?v='.$temaCssVersion }}">
     </head>
     <body class="font-sans antialiased">
         @include('layouts.navbar')
@@ -45,9 +48,14 @@
                     const sidebar = document.getElementById('ms-sidebar');
                     const main = document.getElementById('ms-main');
                     const menu = document.getElementById('ms-menu');
+                    const header = document.getElementById('ms-header');
 
                     if (!sidebar || !main || !menu) {
                         return;
+                    }
+
+                    if (header) {
+                        header.classList.toggle('menu-toggle');
                     }
 
                     sidebar.classList.toggle('menu-toggle');
