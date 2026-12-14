@@ -109,7 +109,8 @@ class IndicadoresPanelTest extends TestCase
             ->assertSee('Dependencia con más respuestas')
             ->assertViewHas('indicadores', function (array $indicadores): bool {
                 return $indicadores['surveys'] === 2
-                    && $indicadores['satisfaction_percentage'] === 100.0
+                    && $indicadores['satisfaction_percentage'] === 90.0
+                    && $indicadores['satisfaction_level'] === 'Satisfactorio'
                     && $indicadores['average_score'] === 4.5
                     && $indicadores['scope_label'] === 'tu proceso';
             });
@@ -131,7 +132,8 @@ class IndicadoresPanelTest extends TestCase
             ->assertOk()
             ->assertSee('Servicio con más respuestas')
             ->assertViewHas('indicadores', fn (array $indicadores): bool => $indicadores['surveys'] === 1
-                && $indicadores['satisfaction_percentage'] === 0.0
+                && $indicadores['satisfaction_percentage'] === 40.0
+                && $indicadores['satisfaction_level'] === 'Insatisfactorio'
                 && $indicadores['top_name'] === 'Servicio Bienestar');
     }
 

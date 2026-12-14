@@ -102,14 +102,14 @@
             </div>
 
             <div class="ug-kpi">
-                <span>Calificaciones buenas (4-5)</span>
+                <span>Indicador de satisfacción · {{ $indicadores['satisfaction_level'] }}</span>
                 <b>{{ $fmt($indicadores['satisfaction_percentage']) }}%</b>
                 @if ($indicadores['satisfaction_delta'] !== null)
                     <em class="{{ $indicadores['satisfaction_delta'] >= 0 ? 'is-up' : 'is-down' }}">
                         {{ $indicadores['satisfaction_delta'] >= 0 ? '▲' : '▼' }} {{ $fmt(abs($indicadores['satisfaction_delta']), 1) }} pts vs. {{ $indicadores['previous_label'] }}
                     </em>
                 @else
-                    <em>Respuestas de 4 y 5 sobre el total</em>
+                    <em>Promedio ponderado de las 5 preguntas</em>
                 @endif
             </div>
 

@@ -327,12 +327,11 @@
 
         @foreach (($report['questions'] ?? []) as $index => $question)
             @php
-                $satisfiedPercentage = (float) ($question['satisfaction']['satisfied_percentage'] ?? 0);
-                $neutralPercentage = (float) ($question['satisfaction']['neutral_percentage'] ?? 0);
-                $dissatisfiedPercentage = (float) ($question['satisfaction']['dissatisfied_percentage'] ?? 0);
                 $graphNumber = $questionChartOffset + $index;
                 $dimensionLower = mb_strtolower((string) ($question['dimension'] ?? 'la pregunta '.$question['number']), 'UTF-8');
-                $questionSummaryParagraph = 'Los resultados evidencian que el '.$formatValue($satisfiedPercentage).'% de los usuarios manifiesta estar satisfecho, mientras que un '.$formatValue($neutralPercentage).'% presenta una percepcion neutra y un '.$formatValue($dissatisfiedPercentage).'% expresa insatisfaccion frente a '.$dimensionLower.'.';
+                $indicatorPercentage = (float) ($question['indicator_percentage'] ?? 0);
+                $levelPercentage = fn (int $value): string => $formatValue((float) ($question['frequencies'][$value - 1]['percentage'] ?? 0));
+                $questionSummaryParagraph = 'Los resultados evidencian que el '.$levelPercentage(5).'% de los usuarios manifiesta estar muy satisfecho, el '.$levelPercentage(4).'% manifiesta estar satisfecho, mientras que un '.$levelPercentage(3).'% presenta una percepcion aceptable, un '.$levelPercentage(2).'% expresa insatisfaccion y un '.$levelPercentage(1).'% se encuentra muy insatisfecho frente a '.$dimensionLower.'.';
             @endphp
 
             <section class="page page-with-decor">
@@ -362,18 +361,26 @@
                             </tr>
                             <tr>
                                 <td class="question-row-summary">
-                                    El <strong>{{ $formatValue($satisfiedPercentage) }}%</strong> considera en una calificacion <strong>SATISFECHO</strong>
+                                    El <strong>{{ $levelPercentage(5) }}%</strong> manifiesta estar <strong>MUY SATISFECHO</strong>
                                 </td>
                                 <td class="question-row-summary">
-                                    Y el <strong>{{ $formatValue($neutralPercentage) }}%</strong> la califica como <strong>NEUTRO</strong>
+                                    El <strong>{{ $levelPercentage(4) }}%</strong> manifiesta estar <strong>SATISFECHO</strong>
                                 </td>
-                                <td rowspan="2" class="question-row-indicator">
-                                    SATISFACCION <strong>{{ $formatValue($satisfiedPercentage) }}%</strong>
+                                <td rowspan="3" class="question-row-indicator">
+                                    SATISFACCION <strong>{{ $formatValue($indicatorPercentage) }}%</strong><br>{{ mb_strtoupper((string) ($question['indicator_level'] ?? ''), 'UTF-8') }}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="question-row-summary">
+                                    El <strong>{{ $levelPercentage(3) }}%</strong> la califica como <strong>ACEPTABLE</strong>
+                                </td>
+                                <td class="question-row-summary">
+                                    El <strong>{{ $levelPercentage(2) }}%</strong> manifiesta estar <strong>INSATISFECHO</strong>
                                 </td>
                             </tr>
                             <tr>
                                 <td colspan="2" class="question-row-summary">
-                                    Mientras que el <strong>{{ $formatValue($dissatisfiedPercentage) }}%</strong> manifiesta estar <strong>INSATISFECHO</strong>
+                                    Y el <strong>{{ $levelPercentage(1) }}%</strong> manifiesta estar <strong>MUY INSATISFECHO</strong>
                                 </td>
                             </tr>
                             <tr>
@@ -429,20 +436,35 @@
                     Con base en los resultados consolidados de la encuesta aplicada durante el periodo evaluado, se calculo el indicador de satisfaccion global de los usuarios, el cual permite medir el nivel general de percepcion frente a la calidad del servicio prestado.
                 </p>
                 <p class="section-text">
-                    Durante el periodo evaluado, el indicador global de satisfaccion alcanzo un valor de {{ $formatValue($globalIndicator['satisfaction_percentage'] ?? 0) }}%, con {{ $formatValue($globalIndicator['neutral_answer_percentage'] ?? 0) }}% de respuestas neutras y {{ $formatValue($globalIndicator['dissatisfaction_answer_percentage'] ?? 0) }}% de respuestas insatisfactorias, sobre un total de {{ $answerCount }} respuestas consolidadas.
+                    Durante el periodo evaluado, el indicador global de satisfaccion alcanzo un valor de {{ $formatValue($globalIndicator['satisfaction_percentage'] ?? 0) }}%, correspondiente a un nivel {{ $globalIndicator['satisfaction_level'] ?? '' }}, calculado como el promedio del indicador ponderado de las {{ count($consolidated['rows'] ?? []) }} preguntas, sobre un total de {{ $answerCount }} respuestas consolidadas.
                 </p>
 
                 <p class="table-title">Tabla 3. Consolidado {{ $quarterLabel ?? '' }}</p>
                 <table class="consolidated-table">
+                    <colgroup>
+                        <col style="width: 7%">
+                        <col style="width: 17%">
+                        <col style="width: 9%">
+                        <col style="width: 9%">
+                        <col style="width: 9%">
+                        <col style="width: 9%">
+                        <col style="width: 10%">
+                        <col style="width: 9%">
+                        <col style="width: 9%">
+                        <col style="width: 12%">
+                    </colgroup>
                     <thead>
                         <tr>
-                            <th>Pregunta</th>
+                            <th>Preg.</th>
                             <th>Categoria</th>
+                            <th>Nro. usuarios muy satisfechos</th>
                             <th>Nro. usuarios satisfechos</th>
-                            <th>Nro. usuarios neutros</th>
+                            <th>Nro. usuarios aceptable</th>
                             <th>Nro. usuarios insatisfechos</th>
+                            <th>Nro. usuarios muy insatisfechos</th>
                             <th>Total encuestados</th>
                             <th>Indicador</th>
+                            <th>Nivel</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -450,20 +472,24 @@
                             <tr>
                                 <td>{{ $row['question_number'] }}</td>
                                 <td>{{ $row['categoria'] }}</td>
-                                <td>{{ $row['usuarios_satisfechos'] }}</td>
-                                <td>{{ $row['usuarios_neutros'] }}</td>
-                                <td>{{ $row['usuarios_insatisfechos'] }}</td>
+                                <td>{{ $row['usuarios_muy_satisfechos'] }}</td>
+                                <td>{{ $row['usuarios_satisfechos_nivel'] }}</td>
+                                <td>{{ $row['usuarios_aceptable'] }}</td>
+                                <td>{{ $row['usuarios_insatisfechos_nivel'] }}</td>
+                                <td>{{ $row['usuarios_muy_insatisfechos'] }}</td>
                                 <td>{{ $row['total'] }}</td>
                                 <td>{{ $formatValue($row['indicador_porcentaje']) }}%</td>
+                                <td>{{ $row['nivel'] }}</td>
                             </tr>
                         @endforeach
                         <tr>
                             <td colspan="2"><strong>{{ $consolidated['summary']['label'] ?? 'Promedio general' }}</strong></td>
-                            <td><strong>{{ $formatValue($consolidated['summary']['usuarios_satisfechos'] ?? 0) }}</strong></td>
-                            <td><strong>{{ $formatValue($consolidated['summary']['usuarios_neutros'] ?? 0) }}</strong></td>
-                            <td><strong>{{ $formatValue($consolidated['summary']['usuarios_insatisfechos'] ?? 0) }}</strong></td>
+                            @foreach (['usuarios_muy_satisfechos', 'usuarios_satisfechos_nivel', 'usuarios_aceptable', 'usuarios_insatisfechos_nivel', 'usuarios_muy_insatisfechos'] as $summaryKey)
+                                <td><strong>{{ $formatValue($consolidated['summary'][$summaryKey] ?? 0) }}</strong></td>
+                            @endforeach
                             <td><strong>{{ $formatValue($consolidated['summary']['total'] ?? 0) }}</strong></td>
                             <td><strong>{{ $formatValue($consolidated['summary']['indicador_porcentaje'] ?? 0) }}%</strong></td>
+                            <td><strong>{{ $consolidated['summary']['nivel'] ?? '' }}</strong></td>
                         </tr>
                     </tbody>
                 </table>
