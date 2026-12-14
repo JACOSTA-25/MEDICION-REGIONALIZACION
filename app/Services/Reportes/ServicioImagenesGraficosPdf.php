@@ -62,16 +62,12 @@ class ServicioImagenesGraficosPdf
                 620
             ),
             'question_results' => array_map(
-                fn (array $questionChart): string => $this->renderQuestionResultPieImage(
-                    (string) ($questionChart['title'] ?? ''),
-                    $questionChart['items'] ?? [],
-                ),
+                fn (array $questionChart): string => $this->renderQuestionDonutImage($questionChart),
                 $charts['question_results'] ?? []
             ),
-            'satisfied_users_percentage' => $this->renderVerticalBarImage(
+            'satisfied_users_percentage' => $this->renderIndicatorBarsImage(
                 $charts['satisfied_users_percentage']['items'] ?? [],
-                760,
-                360
+                $charts['satisfied_users_percentage']['summary'] ?? null
             ),
         ];
     }
@@ -619,6 +615,223 @@ class ServicioImagenesGraficosPdf
         return $this->toPngDataUri($image, $width * $outputScale, $height * $outputScale);
     }
 
+    private const COLOR_TEAL = '#01616C';
+    private const COLOR_INK = '#1F2A33';
+    private const COLOR_MUTED = '#5B6770';
+    private const COLOR_TRACK = '#EEF3F4';
+    private const COLOR_LINE = '#D3E5E9';
+
+    /**
+     * Color del nivel segun los cortes del Excel.
+     */
+    private function levelColor(string $level): string
+    {
+        return match ($level) {
+            'Muy satisfactorio' => '#01616C',
+            'Satisfactorio' => '#29B1CC',
+            'Aceptable' => '#F5A538',
+            default => '#B5413A',
+        };
+    }
+
+    /**
+     * Grafica por pregunta: dona con el indicador al centro y leyenda con cantidad y porcentaje.
+     *
+     * @param  array{title?: string, items?: array<int, array{label: string, value: int|float, percentage?: float, color: string}>, indicator?: float, level?: string, total?: int}  $chart
+     */
+    private function renderQuestionDonutImage(array $chart): string
+    {
+        $width = 760;
+        $height = 360;
+        $scale = self::OUTPUT_SCALE * self::SUPERSAMPLE_SCALE;
+        $s = static fn (float $value): int => (int) round($value * $scale);
+
+        $image = imagecreatetruecolor($width * $scale, $height * $scale);
+        imageantialias($image, true);
+        imagealphablending($image, true);
+        imagefilledrectangle($image, 0, 0, $width * $scale, $height * $scale, imagecolorallocate($image, 255, 255, 255));
+
+        $ink = $this->allocateHexColor($image, self::COLOR_INK);
+        $muted = $this->allocateHexColor($image, self::COLOR_MUTED);
+        $teal = $this->allocateHexColor($image, self::COLOR_TEAL);
+        $track = $this->allocateHexColor($image, self::COLOR_TRACK);
+        $line = $this->allocateHexColor($image, self::COLOR_LINE);
+
+        $items = $chart['items'] ?? [];
+        $indicator = (float) ($chart['indicator'] ?? 0);
+        $level = (string) ($chart['level'] ?? '');
+        $total = (int) ($chart['total'] ?? array_sum(array_map(static fn (array $item): float => (float) ($item['value'] ?? 0), $items)));
+
+        // Encabezado
+        $this->drawText($image, $s(17), $s(28), $s(40), $teal, mb_strtoupper((string) ($chart['title'] ?? 'Resultados'), 'UTF-8'), 0.0, true);
+        $this->drawText($image, $s(10.5), $s(28), $s(62), $muted, $total.' '.($total === 1 ? 'respuesta' : 'respuestas').' · distribucion por nivel de satisfaccion');
+        imagefilledrectangle($image, $s(28), $s(76), ($width - 28) * $scale, $s(77), $line);
+
+        // Dona
+        $centerX = $s(170);
+        $centerY = $s(212);
+        $outer = $s(232);
+        $inner = $s(148);
+
+        if ($total <= 0) {
+            imagefilledellipse($image, $centerX, $centerY, $outer, $outer, $track);
+        } else {
+            $start = 270.0;
+
+            foreach ($items as $item) {
+                $value = (float) ($item['value'] ?? 0);
+
+                if ($value <= 0) {
+                    continue;
+                }
+
+                $end = $start + (($value / $total) * 360.0);
+                imagefilledarc($image, $centerX, $centerY, $outer, $outer, (int) floor($start), (int) ceil($end), $this->allocateHexColor($image, (string) $item['color']), IMG_ARC_PIE);
+                $start = $end;
+            }
+
+            // Separadores blancos entre porciones
+            $start = 270.0;
+            $white = imagecolorallocate($image, 255, 255, 255);
+            imagesetthickness($image, $s(2));
+
+            foreach ($items as $item) {
+                $value = (float) ($item['value'] ?? 0);
+
+                if ($value <= 0 || $value >= $total) {
+                    $start += $total > 0 ? (($value / $total) * 360.0) : 0;
+                    continue;
+                }
+
+                $rad = deg2rad($start);
+                imageline($image, $centerX, $centerY, (int) round($centerX + cos($rad) * $outer / 2), (int) round($centerY + sin($rad) * $outer / 2), $white);
+                $start += ($value / $total) * 360.0;
+            }
+
+            imagesetthickness($image, 1);
+        }
+
+        imagefilledellipse($image, $centerX, $centerY, $inner, $inner, imagecolorallocate($image, 255, 255, 255));
+
+        $this->drawCenteredText($image, $s(25), $centerX, $centerY + $s(4), $ink, $this->formatPercentage($indicator).'%', 0.0, true);
+        $this->drawCenteredText($image, $s(9.5), $centerX, $centerY + $s(24), $this->allocateHexColor($image, $this->levelColor($level)), mb_strtoupper($level, 'UTF-8'), 0.0, true);
+
+        // Leyenda con barra de proporcion
+        $legendX = $s(330);
+        $rowY = $s(112);
+        $rowHeight = $s(46);
+        $barWidth = $s(250);
+
+        foreach ($items as $item) {
+            $percentage = (float) ($item['percentage'] ?? 0);
+            $color = $this->allocateHexColor($image, (string) $item['color']);
+
+            imagefilledellipse($image, $legendX + $s(6), $rowY - $s(5), $s(12), $s(12), $color);
+            $this->drawText($image, $s(11.5), $legendX + $s(20), $rowY, $ink, (string) $item['label']);
+
+            $valueText = $this->formatPercentage($percentage).'%  ('.(int) $item['value'].')';
+            $valueWidth = $this->estimateTextWidth($s(11), $valueText, true);
+            $this->drawText($image, $s(11), ($width - 30) * $scale - $valueWidth, $rowY, $ink, $valueText, 0.0, true);
+
+            $barY = $rowY + $s(10);
+            $this->drawRoundedBar($image, $legendX + $s(20), $barY, $barWidth + $s(120), $s(7), $track);
+
+            if ($percentage > 0) {
+                $this->drawRoundedBar($image, $legendX + $s(20), $barY, max((int) round(($barWidth + $s(120)) * $percentage / 100), $s(7)), $s(7), $color);
+            }
+
+            $rowY += $rowHeight;
+        }
+
+        return $this->toPngDataUri($image, $width * self::OUTPUT_SCALE, $height * self::OUTPUT_SCALE);
+    }
+
+    /**
+     * Indicador por categoria: barras horizontales con nombre completo, nivel y cortes del Excel.
+     *
+     * @param  array<int, array{label: string, value: int|float}>  $items
+     * @param  array{label: string, value: float}|null  $summary
+     */
+    private function renderIndicatorBarsImage(array $items, ?array $summary): string
+    {
+        $rows = $items;
+
+        if ($summary !== null) {
+            $rows[] = $summary + ['summary' => true];
+        }
+
+        $width = 760;
+        $rowHeight = 46;
+        $height = 96 + (count($rows) * $rowHeight) + 40;
+        $scale = self::OUTPUT_SCALE * self::SUPERSAMPLE_SCALE;
+        $s = static fn (float $value): int => (int) round($value * $scale);
+
+        $image = imagecreatetruecolor($width * $scale, $height * $scale);
+        imageantialias($image, true);
+        imagealphablending($image, true);
+        imagefilledrectangle($image, 0, 0, $width * $scale, $height * $scale, imagecolorallocate($image, 255, 255, 255));
+
+        $ink = $this->allocateHexColor($image, self::COLOR_INK);
+        $muted = $this->allocateHexColor($image, self::COLOR_MUTED);
+        $teal = $this->allocateHexColor($image, self::COLOR_TEAL);
+        $track = $this->allocateHexColor($image, self::COLOR_TRACK);
+        $line = $this->allocateHexColor($image, self::COLOR_LINE);
+
+        $this->drawText($image, $s(17), $s(28), $s(40), $teal, 'INDICADOR DE SATISFACCION POR CATEGORIA', 0.0, true);
+        $this->drawText($image, $s(10.5), $s(28), $s(62), $muted, 'Suma de calificaciones / (respuestas x 5). Lineas: limites de nivel (60 %, 80 %, 95 %).');
+
+        $labelX = $s(28);
+        $barX = $s(230);
+        $barMax = $s(400);
+        $top = $s(96);
+
+        // Lineas de corte de nivel (Excel: <=59 Insatisfactorio, <=79 Aceptable, <=94 Satisfactorio)
+        $plotBottom = $top + $s(count($rows) * $rowHeight) - $s(14);
+
+        foreach ([60 => 'Aceptable', 80 => 'Satisfactorio', 95 => 'Muy satisf.'] as $cut => $name) {
+            $x = $barX + (int) round($barMax * $cut / 100);
+            for ($y = $top - $s(12); $y < $plotBottom; $y += $s(6)) {
+                imagefilledrectangle($image, $x, $y, $x + $s(1), $y + $s(3), $line);
+            }
+            $this->drawCenteredText($image, $s(8.5), $x, $plotBottom + $s(16), $muted, $cut.'%');
+        }
+
+        $y = $top;
+
+        foreach ($rows as $row) {
+            $value = max(min((float) ($row['value'] ?? 0), 100), 0);
+            $level = \App\Support\IndicadorSatisfaccion::nivel($value);
+            $isSummary = (bool) ($row['summary'] ?? false);
+            $color = $this->allocateHexColor($image, $this->levelColor($level));
+            $barY = $y + $s(4);
+
+            if ($isSummary) {
+                imagefilledrectangle($image, $s(20), $y - $s(14), ($width - 20) * $scale, $y - $s(13), $line);
+            }
+
+            $this->drawText($image, $s(11), $labelX, $barY + $s(13), $isSummary ? $teal : $ink, (string) $row['label'], 0.0, $isSummary);
+            $this->drawRoundedBar($image, $barX, $barY, $barMax, $s(16), $track);
+            $this->drawRoundedBar($image, $barX, $barY, max((int) round($barMax * $value / 100), $s(16)), $s(16), $color);
+
+            $this->drawText($image, $s(11.5), $barX + $barMax + $s(12), $barY + $s(10), $ink, $this->formatPercentage($value).'%', 0.0, true);
+            $this->drawText($image, $s(8.5), $barX + $barMax + $s(12), $barY + $s(24), $muted, $level);
+
+            $y += $s($rowHeight);
+        }
+
+        return $this->toPngDataUri($image, $width * self::OUTPUT_SCALE, $height * self::OUTPUT_SCALE);
+    }
+
+    private function drawRoundedBar(\GdImage $image, int $x, int $y, int $width, int $height, int $color): void
+    {
+        $radius = (int) floor($height / 2);
+        $width = max($width, $height);
+
+        imagefilledrectangle($image, $x + $radius, $y, $x + $width - $radius, $y + $height, $color);
+        imagefilledellipse($image, $x + $radius, $y + $radius, $height, $height + 1, $color);
+        imagefilledellipse($image, $x + $width - $radius, $y + $radius, $height, $height + 1, $color);
+    }
+
     private function drawText(
         \GdImage $image,
         int $fontSize,
@@ -626,9 +839,10 @@ class ServicioImagenesGraficosPdf
         int $y,
         int $color,
         string $text,
-        float $angle = 0.0
+        float $angle = 0.0,
+        bool $bold = false
     ): void {
-        $fontPath = $this->resolveFontPath();
+        $fontPath = $bold ? ($this->resolveBoldFontPath() ?? $this->resolveFontPath()) : $this->resolveFontPath();
 
         if ($fontPath !== null && function_exists('imagettftext')) {
             $result = @imagettftext($image, $fontSize, $angle, $x, $y, $color, $fontPath, $text);
@@ -656,16 +870,21 @@ class ServicioImagenesGraficosPdf
         int $y,
         int $color,
         string $text,
-        float $angle = 0.0
+        float $angle = 0.0,
+        bool $bold = false
     ): void {
-        $x = $centerX - (int) round($this->estimateTextWidth($fontSize, $text, $angle) / 2);
+        $x = $centerX - (int) round($this->estimateTextWidth($fontSize, $text, $bold, $angle) / 2);
 
-        $this->drawText($image, $fontSize, $x, $y, $color, $text, $angle);
+        $this->drawText($image, $fontSize, $x, $y, $color, $text, $angle, $bold);
     }
 
-    private function estimateTextWidth(int $fontSize, string $text, float $angle = 0.0): int
+    private function estimateTextWidth(int $fontSize, string $text, bool|float $bold = false, float $angle = 0.0): int
     {
-        $fontPath = $this->resolveFontPath();
+        if (is_float($bold)) {
+            [$angle, $bold] = [$bold, false];
+        }
+
+        $fontPath = $bold ? ($this->resolveBoldFontPath() ?? $this->resolveFontPath()) : $this->resolveFontPath();
 
         if ($fontPath !== null && function_exists('imagettfbbox')) {
             $box = @imagettfbbox($fontSize, $angle, $fontPath, $text);
@@ -676,6 +895,20 @@ class ServicioImagenesGraficosPdf
         }
 
         return (int) round(mb_strlen($text) * $fontSize * 0.56);
+    }
+
+    private function resolveBoldFontPath(): ?string
+    {
+        foreach ([
+            '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
+            base_path('vendor/dompdf/dompdf/lib/fonts/DejaVuSans-Bold.ttf'),
+        ] as $candidate) {
+            if (is_file($candidate)) {
+                return $candidate;
+            }
+        }
+
+        return null;
     }
 
     private function resolveFontPath(): ?string

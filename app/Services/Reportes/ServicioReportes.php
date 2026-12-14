@@ -255,13 +255,19 @@ class ServicioReportes
                         'value' => $row['indicador_porcentaje'],
                     ], $satisfactionByQuestion)
                 ),
-                'satisfied_users_percentage' => $this->buildVerticalBarChart(
-                    'Indicador de satisfaccion por categoria',
-                    array_map(static fn (array $row): array => [
-                        'label' => self::QUESTION_DIMENSIONS[$row['question_number']],
-                        'value' => $row['indicador_porcentaje'],
-                    ], $measurementConsolidated['rows'])
-                ),
+                'satisfied_users_percentage' => [
+                    ...$this->buildVerticalBarChart(
+                        'Indicador de satisfaccion por categoria',
+                        array_map(static fn (array $row): array => [
+                            'label' => self::QUESTION_DIMENSIONS[$row['question_number']],
+                            'value' => $row['indicador_porcentaje'],
+                        ], $measurementConsolidated['rows'])
+                    ),
+                    'summary' => [
+                        'label' => 'Promedio general',
+                        'value' => (float) $measurementConsolidated['summary']['indicador_porcentaje'],
+                    ],
+                ],
             ],
             'observations' => $observations,
         ];
@@ -958,11 +964,11 @@ class ServicioReportes
         foreach ($questionStats as $question) {
             // Cinco niveles, como el grafico de cada pregunta en el Excel.
             $levels = [
-                5 => ['Muy satisfecho', '#4472C4'],
-                4 => ['Satisfecho', '#ED7D31'],
-                3 => ['Aceptable', '#A5A5A5'],
-                2 => ['Insatisfecho', '#FFC000'],
-                1 => ['Muy insatisfecho', '#5B9BD5'],
+                5 => ['Muy satisfecho', '#01616C'],
+                4 => ['Satisfecho', '#29B1CC'],
+                3 => ['Aceptable', '#F5A538'],
+                2 => ['Insatisfecho', '#E07B45'],
+                1 => ['Muy insatisfecho', '#B5413A'],
             ];
             $items = [];
 
@@ -981,6 +987,9 @@ class ServicioReportes
                 'title' => $question['dimension'],
                 'subtitle' => 'Pregunta '.$question['number'],
                 'items' => $items,
+                'indicator' => (float) ($question['indicator_percentage'] ?? 0.0),
+                'level' => (string) ($question['indicator_level'] ?? ''),
+                'total' => (int) ($question['valid_responses'] ?? 0),
             ];
         }
 

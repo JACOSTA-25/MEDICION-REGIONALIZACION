@@ -278,7 +278,7 @@
     }
 
     .indicator-chart {
-        width: 56%;
+        width: 86%;
         margin: 16px auto 0;
     }
 
