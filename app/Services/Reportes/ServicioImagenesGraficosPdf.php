@@ -642,7 +642,7 @@ class ServicioImagenesGraficosPdf
     private function renderQuestionDonutImage(array $chart): string
     {
         $width = 760;
-        $height = 360;
+        $height = 336;
         $scale = self::OUTPUT_SCALE * self::SUPERSAMPLE_SCALE;
         $s = static fn (float $value): int => (int) round($value * $scale);
 
@@ -663,13 +663,11 @@ class ServicioImagenesGraficosPdf
         $total = (int) ($chart['total'] ?? array_sum(array_map(static fn (array $item): float => (float) ($item['value'] ?? 0), $items)));
 
         // Encabezado
-        $this->drawText($image, $s(17), $s(28), $s(40), $teal, mb_strtoupper((string) ($chart['title'] ?? 'Resultados'), 'UTF-8'), 0.0, true);
-        $this->drawText($image, $s(10.5), $s(28), $s(62), $muted, $total.' '.($total === 1 ? 'respuesta' : 'respuestas').' · distribucion por nivel de satisfaccion');
-        imagefilledrectangle($image, $s(28), $s(76), ($width - 28) * $scale, $s(77), $line);
+        $this->drawCenteredText($image, $s(17), $s($width / 2), $s(40), imagecolorallocate($image, 0, 0, 0), mb_strtoupper((string) ($chart['title'] ?? 'Resultados'), 'UTF-8'), 0.0, true);
 
         // Dona
         $centerX = $s(170);
-        $centerY = $s(212);
+        $centerY = $s(200);
         $outer = $s(232);
         $inner = $s(148);
 
@@ -718,7 +716,7 @@ class ServicioImagenesGraficosPdf
 
         // Leyenda con barra de proporcion
         $legendX = $s(330);
-        $rowY = $s(112);
+        $rowY = $s(100);
         $rowHeight = $s(46);
         $barWidth = $s(250);
 
@@ -776,20 +774,16 @@ class ServicioImagenesGraficosPdf
         $grid = $this->allocateHexColor($image, '#E3ECEE');
         $axis = $this->allocateHexColor($image, '#9FB3B8');
 
-        $this->drawCenteredText($image, $s(16), $s($width / 2), $s(36), $teal, 'INDICADOR DE SATISFACCION POR CATEGORIA', 0.0, true);
+        $this->drawCenteredText($image, $s(16), $s($width / 2), $s(36), imagecolorallocate($image, 0, 0, 0), 'INDICADOR DE SATISFACCION POR CATEGORIA', 0.0, true);
 
-        $left = $s(62);
+        $left = $s(24);
         $right = $s($width - 24);
         $top = $s(78);
         $baseY = $s(318);
         $plotHeight = $baseY - $top;
 
-        for ($tick = 0; $tick <= 100; $tick += 20) {
-            $y = (int) round($baseY - ($plotHeight * $tick / 100));
-            imagefilledrectangle($image, $left, $y, $right, $y + $s(0.6), $tick === 0 ? $axis : $grid);
-            $label = $tick.'%';
-            $this->drawText($image, $s(9), $left - $s(10) - $this->estimateTextWidth($s(9), $label), $y + $s(3.5), $muted, $label);
-        }
+        // Solo la linea base: los valores van como etiqueta sobre cada columna.
+        imagefilledrectangle($image, $left, $baseY, $right, $baseY + $s(0.8), $axis);
 
         $count = max(count($rows), 1);
         $step = ($right - $left) / $count;
