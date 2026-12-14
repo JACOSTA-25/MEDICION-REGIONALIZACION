@@ -747,7 +747,7 @@ class ServicioImagenesGraficosPdf
     }
 
     /**
-     * Indicador por categoria: barras horizontales con nombre completo, nivel y cortes del Excel.
+     * Indicador por categoria: columnas rectas por pregunta mas el promedio general.
      *
      * @param  array<int, array{label: string, value: int|float}>  $items
      * @param  array{label: string, value: float}|null  $summary
@@ -761,8 +761,7 @@ class ServicioImagenesGraficosPdf
         }
 
         $width = 760;
-        $rowHeight = 46;
-        $height = 96 + (count($rows) * $rowHeight) + 40;
+        $height = 390;
         $scale = self::OUTPUT_SCALE * self::SUPERSAMPLE_SCALE;
         $s = static fn (float $value): int => (int) round($value * $scale);
 
@@ -774,52 +773,80 @@ class ServicioImagenesGraficosPdf
         $ink = $this->allocateHexColor($image, self::COLOR_INK);
         $muted = $this->allocateHexColor($image, self::COLOR_MUTED);
         $teal = $this->allocateHexColor($image, self::COLOR_TEAL);
-        $track = $this->allocateHexColor($image, self::COLOR_TRACK);
-        $line = $this->allocateHexColor($image, self::COLOR_LINE);
+        $grid = $this->allocateHexColor($image, '#E3ECEE');
+        $axis = $this->allocateHexColor($image, '#9FB3B8');
 
-        $this->drawText($image, $s(17), $s(28), $s(40), $teal, 'INDICADOR DE SATISFACCION POR CATEGORIA', 0.0, true);
-        $this->drawText($image, $s(10.5), $s(28), $s(62), $muted, 'Suma de calificaciones / (respuestas x 5). Lineas: limites de nivel (60 %, 80 %, 95 %).');
+        $this->drawCenteredText($image, $s(16), $s($width / 2), $s(36), $teal, 'INDICADOR DE SATISFACCION POR CATEGORIA', 0.0, true);
 
-        $labelX = $s(28);
-        $barX = $s(230);
-        $barMax = $s(400);
-        $top = $s(96);
+        $left = $s(62);
+        $right = $s($width - 24);
+        $top = $s(78);
+        $baseY = $s(318);
+        $plotHeight = $baseY - $top;
 
-        // Lineas de corte de nivel (Excel: <=59 Insatisfactorio, <=79 Aceptable, <=94 Satisfactorio)
-        $plotBottom = $top + $s(count($rows) * $rowHeight) - $s(14);
-
-        foreach ([60 => 'Aceptable', 80 => 'Satisfactorio', 95 => 'Muy satisf.'] as $cut => $name) {
-            $x = $barX + (int) round($barMax * $cut / 100);
-            for ($y = $top - $s(12); $y < $plotBottom; $y += $s(6)) {
-                imagefilledrectangle($image, $x, $y, $x + $s(1), $y + $s(3), $line);
-            }
-            $this->drawCenteredText($image, $s(8.5), $x, $plotBottom + $s(16), $muted, $cut.'%');
+        for ($tick = 0; $tick <= 100; $tick += 20) {
+            $y = (int) round($baseY - ($plotHeight * $tick / 100));
+            imagefilledrectangle($image, $left, $y, $right, $y + $s(0.6), $tick === 0 ? $axis : $grid);
+            $label = $tick.'%';
+            $this->drawText($image, $s(9), $left - $s(10) - $this->estimateTextWidth($s(9), $label), $y + $s(3.5), $muted, $label);
         }
 
-        $y = $top;
+        $count = max(count($rows), 1);
+        $step = ($right - $left) / $count;
+        $columnWidth = (int) round($step * 0.56);
 
-        foreach ($rows as $row) {
+        foreach ($rows as $index => $row) {
             $value = max(min((float) ($row['value'] ?? 0), 100), 0);
-            $level = \App\Support\IndicadorSatisfaccion::nivel($value);
             $isSummary = (bool) ($row['summary'] ?? false);
-            $color = $this->allocateHexColor($image, $this->levelColor($level));
-            $barY = $y + $s(4);
+            $level = \App\Support\IndicadorSatisfaccion::nivel($value);
+            $centerX = (int) round($left + ($index * $step) + ($step / 2));
+            $x1 = $centerX - (int) round($columnWidth / 2);
+            $y1 = (int) round($baseY - ($plotHeight * $value / 100));
+            $fill = $this->allocateHexColor($image, $isSummary ? '#054F59' : $this->levelColor($level));
 
-            if ($isSummary) {
-                imagefilledrectangle($image, $s(20), $y - $s(14), ($width - 20) * $scale, $y - $s(13), $line);
+            imagefilledrectangle($image, $x1, $y1, $x1 + $columnWidth, $baseY - 1, $fill);
+
+            $this->drawCenteredText($image, $s(11), $centerX, $y1 - $s(8), $ink, $this->formatPercentage($value).'%', 0.0, true);
+
+            // Nombre de la categoria en hasta dos lineas
+            $lines = $this->wrapWords((string) ($row['label'] ?? ''), $s(9.5), (int) round($step * 0.94), $isSummary);
+            $lineY = $baseY + $s(20);
+
+            foreach (array_slice($lines, 0, 2) as $line) {
+                $this->drawCenteredText($image, $s(9.5), $centerX, $lineY, $isSummary ? $teal : $ink, $line, 0.0, $isSummary);
+                $lineY += $s(14);
             }
 
-            $this->drawText($image, $s(11), $labelX, $barY + $s(13), $isSummary ? $teal : $ink, (string) $row['label'], 0.0, $isSummary);
-            $this->drawRoundedBar($image, $barX, $barY, $barMax, $s(16), $track);
-            $this->drawRoundedBar($image, $barX, $barY, max((int) round($barMax * $value / 100), $s(16)), $s(16), $color);
-
-            $this->drawText($image, $s(11.5), $barX + $barMax + $s(12), $barY + $s(10), $ink, $this->formatPercentage($value).'%', 0.0, true);
-            $this->drawText($image, $s(8.5), $barX + $barMax + $s(12), $barY + $s(24), $muted, $level);
-
-            $y += $s($rowHeight);
+            $this->drawCenteredText($image, $s(8.5), $centerX, $baseY + $s(52), $muted, $level);
         }
 
         return $this->toPngDataUri($image, $width * self::OUTPUT_SCALE, $height * self::OUTPUT_SCALE);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function wrapWords(string $text, int $fontSize, int $maxWidth, bool $bold = false): array
+    {
+        $lines = [];
+        $current = '';
+
+        foreach (preg_split('/\s+/', trim($text)) ?: [] as $word) {
+            $candidate = $current === '' ? $word : $current.' '.$word;
+
+            if ($current !== '' && $this->estimateTextWidth($fontSize, $candidate, $bold) > $maxWidth) {
+                $lines[] = $current;
+                $current = $word;
+            } else {
+                $current = $candidate;
+            }
+        }
+
+        if ($current !== '') {
+            $lines[] = $current;
+        }
+
+        return $lines;
     }
 
     private function drawRoundedBar(\GdImage $image, int $x, int $y, int $width, int $height, int $color): void
