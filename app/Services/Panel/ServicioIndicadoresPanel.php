@@ -2,6 +2,7 @@
 
 namespace App\Services\Panel;
 
+use App\Support\IndicadorSatisfaccion;
 use App\Models\ReportingQuarter;
 use App\Models\User;
 use App\Services\Reportes\ServicioTrimestresReporte;
@@ -40,6 +41,7 @@ class ServicioIndicadoresPanel
      *     surveys_delta: float|null,
      *     average_score: float,
      *     satisfaction_percentage: float,
+     *     satisfaction_level: string,
      *     satisfaction_delta: float|null,
      *     top_label: string,
      *     top_name: string|null,
@@ -71,6 +73,7 @@ class ServicioIndicadoresPanel
                 : null,
             'average_score' => $currentTotals['average_score'],
             'satisfaction_percentage' => $currentTotals['satisfaction_percentage'],
+            'satisfaction_level' => IndicadorSatisfaccion::nivel($currentTotals['satisfaction_percentage']),
             'satisfaction_delta' => $previousTotals && $previousTotals['surveys'] > 0 && $currentTotals['surveys'] > 0
                 ? round($currentTotals['satisfaction_percentage'] - $previousTotals['satisfaction_percentage'], 1)
                 : null,
@@ -160,9 +163,8 @@ class ServicioIndicadoresPanel
         return [
             'surveys' => (int) ($row?->surveys ?? 0),
             'average_score' => $validAnswers > 0 ? round(((int) $row->score_sum) / $validAnswers, 1) : 0.0,
-            'satisfaction_percentage' => $validAnswers > 0
-                ? round((((int) $row->satisfied_answers) / $validAnswers) * 100, 1)
-                : 0.0,
+            // Formula de la sede principal: suma(respuesta x nivel) / (respuestas x 5).
+            'satisfaction_percentage' => round(IndicadorSatisfaccion::porcentaje((int) ($row?->score_sum ?? 0), $validAnswers), 1),
         ];
     }
 

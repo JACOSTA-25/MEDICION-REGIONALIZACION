@@ -265,45 +265,16 @@
     }
 
     .consolidated-table {
-        width: 74%;
+        width: 100%;
         margin: 0 auto;
         table-layout: fixed;
     }
 
     .consolidated-table th,
     .consolidated-table td {
-        font-size: 8.7px;
-        padding: 3px;
-        word-break: break-word;
-    }
-
-    .consolidated-table th:nth-child(1),
-    .consolidated-table td:nth-child(1) {
-        width: 8%;
-    }
-
-    .consolidated-table th:nth-child(2),
-    .consolidated-table td:nth-child(2) {
-        width: 22%;
-    }
-
-    .consolidated-table th:nth-child(3),
-    .consolidated-table td:nth-child(3),
-    .consolidated-table th:nth-child(4),
-    .consolidated-table td:nth-child(4),
-    .consolidated-table th:nth-child(5),
-    .consolidated-table td:nth-child(5) {
-        width: 13%;
-    }
-
-    .consolidated-table th:nth-child(6),
-    .consolidated-table td:nth-child(6) {
-        width: 12%;
-    }
-
-    .consolidated-table th:nth-child(7),
-    .consolidated-table td:nth-child(7) {
-        width: 12%;
+        font-size: 8px;
+        padding: 3px 2px;
+        word-break: normal;
     }
 
     .indicator-chart {

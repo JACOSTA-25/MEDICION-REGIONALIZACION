@@ -174,9 +174,9 @@ class ServicioConclusionesIa
         $questionSummary = collect($report['questions'] ?? [])
             ->map(static function (array $question): string {
                 return sprintf(
-                    '%s: %s%% satisfechos',
+                    '%s: %s%% de satisfaccion',
                     (string) ($question['dimension'] ?? 'Dimension'),
-                    rtrim(rtrim(number_format((float) ($question['satisfaction']['satisfied_percentage'] ?? 0), 2, '.', ''), '0'), '.')
+                    rtrim(rtrim(number_format((float) ($question['indicator_percentage'] ?? $question['satisfaction']['satisfied_percentage'] ?? 0), 2, '.', ''), '0'), '.')
                 );
             })
             ->implode('; ');

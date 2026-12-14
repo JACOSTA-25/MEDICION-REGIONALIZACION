@@ -7,6 +7,7 @@ use App\Models\Proceso;
 use App\Models\Respuesta;
 use App\Models\Sede;
 use App\Models\Servicio;
+use App\Support\IndicadorSatisfaccion;
 use App\Support\Legacy\DatosReferenciaLegado;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -248,10 +249,10 @@ class ServicioReportes
                 ),
                 'question_results' => $this->buildQuestionCharts($questionStats),
                 'satisfaction_by_dimension' => $this->buildVerticalBarChart(
-                    'Porcentaje de usuarios satisfechos por dimension',
+                    'Indicador de satisfaccion por dimension',
                     array_map(static fn (array $row): array => [
                         'label' => $row['dimension'],
-                        'value' => $row['porcentaje_satisfechos'],
+                        'value' => $row['indicador_porcentaje'],
                     ], $satisfactionByQuestion)
                 ),
                 'satisfied_users_percentage' => $this->buildVerticalBarChart(
@@ -384,9 +385,10 @@ class ServicioReportes
             $question = &$stats[$questionNumber];
 
             foreach ($question['frequencies'] as $index => $frequencyRow) {
+                // Como en el Excel: cantidad del nivel / total de respuestas de la pregunta.
                 $question['frequencies'][$index]['percentage'] = $this->percentage(
                     $frequencyRow['frequency'],
-                    $totalSurveys
+                    $question['valid_responses']
                 );
             }
 
@@ -406,6 +408,17 @@ class ServicioReportes
             $question['average_score'] = $question['valid_responses'] > 0
                 ? round($question['score_sum'] / $question['valid_responses'], 2)
                 : 0.0;
+
+            // Formula de la sede principal: suma(respuesta x nivel) / (respuestas x 5).
+            $question['indicator_percentage'] = $this->weightedIndicator(
+                $question['score_sum'],
+                $question['valid_responses']
+            );
+            $question['indicator_exact'] = IndicadorSatisfaccion::porcentajeExacto(
+                $question['score_sum'],
+                $question['valid_responses']
+            );
+            $question['indicator_level'] = IndicadorSatisfaccion::nivel($question['indicator_percentage']);
 
             unset($question['score_sum']);
         }
@@ -452,6 +465,8 @@ class ServicioReportes
                 'porcentaje_satisfechos' => $question['satisfaction']['satisfied_percentage'],
                 'porcentaje_neutros' => $question['satisfaction']['neutral_percentage'],
                 'porcentaje_insatisfechos' => $question['satisfaction']['dissatisfied_percentage'],
+                'indicador_porcentaje' => $question['indicator_percentage'],
+                'indicador_exacto' => $question['indicator_exact'],
             ],
             $questionStats
         ));
@@ -509,11 +524,15 @@ class ServicioReportes
         $neutralUsers = $questionCount > 0 ? round($neutralAnswers / $questionCount, 2) : 0.0;
         $dissatisfiedUsers = $questionCount > 0 ? round($dissatisfiedAnswers / $questionCount, 2) : 0.0;
 
+        // Indicador global = promedio de los indicadores ponderados de cada pregunta (hoja INDICADOR).
+        $globalWeighted = IndicadorSatisfaccion::promedio(array_column($satisfactionRows, 'indicador_exacto'));
+
         return [
             'satisfied_users' => $satisfiedUsers,
             'neutral_users' => $neutralUsers,
             'dissatisfied_users' => $dissatisfiedUsers,
-            'satisfaction_percentage' => $this->percentage($satisfiedUsers, $totalSurveys),
+            'satisfaction_percentage' => $globalWeighted,
+            'satisfaction_level' => IndicadorSatisfaccion::nivel($globalWeighted),
             'neutral_percentage' => $this->percentage($neutralUsers, $totalSurveys),
             'dissatisfaction_percentage' => $this->percentage($dissatisfiedUsers, $totalSurveys),
             'satisfied_answers' => $satisfiedAnswers,
@@ -741,50 +760,76 @@ class ServicioReportes
         $rows = [];
 
         foreach ($questionStats as $question) {
+            $frequency = static fn (int $value): int => (int) ($question['frequencies'][$value - 1]['frequency'] ?? 0);
+
             $satisfied = (int) $question['satisfaction']['satisfied'];
             $dissatisfied = (int) $question['satisfaction']['dissatisfied'];
             $neutral = (int) $question['satisfaction']['neutral'];
             $total = $satisfied + $dissatisfied + $neutral;
 
             $mejora = $total > 0 ? round($neutral / $total, 5) : 0.0;
-            $indicador = $total > 0 ? round($satisfied / $total, 5) : 0.0;
+            $indicadorPorcentaje = (float) ($question['indicator_percentage'] ?? 0.0);
 
             $rows[] = [
                 'question_number' => $question['number'],
                 'categoria' => self::CONSOLIDATED_CATEGORIES[$question['number']] ?? ('Pregunta '.$question['number']),
+                'usuarios_muy_satisfechos' => $frequency(5),
+                'usuarios_satisfechos_nivel' => $frequency(4),
+                'usuarios_aceptable' => $frequency(3),
+                'usuarios_insatisfechos_nivel' => $frequency(2),
+                'usuarios_muy_insatisfechos' => $frequency(1),
                 'usuarios_satisfechos' => $satisfied,
                 'usuarios_insatisfechos' => $dissatisfied,
                 'usuarios_neutros' => $neutral,
                 'total' => $total,
                 'mejora' => $mejora,
-                'indicador' => $indicador,
+                'indicador' => round($indicadorPorcentaje / 100, 5),
                 'mejora_porcentaje' => round($mejora * 100, 2),
-                'indicador_porcentaje' => round($indicador * 100, 2),
+                'indicador_porcentaje' => $indicadorPorcentaje,
+                'indicador_exacto' => (float) ($question['indicator_exact'] ?? $indicadorPorcentaje),
+                'nivel' => IndicadorSatisfaccion::nivel($indicadorPorcentaje),
             ];
         }
 
         $rowCount = count($rows);
-        $summarySatisfied = $rowCount > 0 ? round(array_sum(array_column($rows, 'usuarios_satisfechos')) / $rowCount, 2) : 0.0;
-        $summaryDissatisfied = $rowCount > 0 ? round(array_sum(array_column($rows, 'usuarios_insatisfechos')) / $rowCount, 2) : 0.0;
-        $summaryNeutral = $rowCount > 0 ? round(array_sum(array_column($rows, 'usuarios_neutros')) / $rowCount, 2) : 0.0;
-        $summaryTotal = $rowCount > 0 ? round(array_sum(array_column($rows, 'total')) / $rowCount, 2) : 0.0;
+        $average = static fn (string $key): float => $rowCount > 0
+            ? round(array_sum(array_column($rows, $key)) / $rowCount, 2)
+            : 0.0;
+
+        $summaryTotal = $average('total');
+        $summaryNeutral = $average('usuarios_neutros');
         $summaryMejora = $summaryTotal > 0 ? round($summaryNeutral / $summaryTotal, 5) : 0.0;
-        $summaryIndicador = $summaryTotal > 0 ? round($summarySatisfied / $summaryTotal, 5) : 0.0;
+        // Igual que la hoja INDICADOR: el indicador general es el promedio de los indicadores por pregunta.
+        $summaryIndicadorPorcentaje = IndicadorSatisfaccion::promedio(array_column($rows, 'indicador_exacto'));
 
         return [
             'rows' => $rows,
             'summary' => [
                 'label' => 'Promedio general',
-                'usuarios_satisfechos' => $summarySatisfied,
-                'usuarios_insatisfechos' => $summaryDissatisfied,
+                'usuarios_muy_satisfechos' => $average('usuarios_muy_satisfechos'),
+                'usuarios_satisfechos_nivel' => $average('usuarios_satisfechos_nivel'),
+                'usuarios_aceptable' => $average('usuarios_aceptable'),
+                'usuarios_insatisfechos_nivel' => $average('usuarios_insatisfechos_nivel'),
+                'usuarios_muy_insatisfechos' => $average('usuarios_muy_insatisfechos'),
+                'usuarios_satisfechos' => $average('usuarios_satisfechos'),
+                'usuarios_insatisfechos' => $average('usuarios_insatisfechos'),
                 'usuarios_neutros' => $summaryNeutral,
                 'total' => $summaryTotal,
                 'mejora' => $summaryMejora,
-                'indicador' => $summaryIndicador,
+                'indicador' => round($summaryIndicadorPorcentaje / 100, 5),
                 'mejora_porcentaje' => round($summaryMejora * 100, 2),
-                'indicador_porcentaje' => round($summaryIndicador * 100, 2),
+                'indicador_porcentaje' => $summaryIndicadorPorcentaje,
+                'nivel' => IndicadorSatisfaccion::nivel($summaryIndicadorPorcentaje),
             ],
         ];
+    }
+
+    /**
+     * Indicador ponderado de la sede principal: suma(respuesta x nivel) / (respuestas x 5) x 100.
+     */
+    private function weightedIndicator(int $scoreSum, int $validAnswers): float
+    {
+        return IndicadorSatisfaccion::porcentaje($scoreSum, $validAnswers);
     }
 
     private function filteredQuery(
@@ -911,32 +956,31 @@ class ServicioReportes
         $charts = [];
 
         foreach ($questionStats as $question) {
-            $satisfaction = $question['satisfaction'] ?? [];
+            // Cinco niveles, como el grafico de cada pregunta en el Excel.
+            $levels = [
+                5 => ['Muy satisfecho', '#4472C4'],
+                4 => ['Satisfecho', '#ED7D31'],
+                3 => ['Aceptable', '#A5A5A5'],
+                2 => ['Insatisfecho', '#FFC000'],
+                1 => ['Muy insatisfecho', '#5B9BD5'],
+            ];
+            $items = [];
+
+            foreach ($levels as $value => [$label, $color]) {
+                $frequencyRow = $question['frequencies'][$value - 1] ?? [];
+                $items[] = [
+                    'label' => $label,
+                    'value' => (int) ($frequencyRow['frequency'] ?? 0),
+                    'percentage' => (float) ($frequencyRow['percentage'] ?? 0.0),
+                    'color' => $color,
+                ];
+            }
 
             $charts[] = [
                 'type' => 'pie',
                 'title' => $question['dimension'],
                 'subtitle' => 'Pregunta '.$question['number'],
-                'items' => [
-                    [
-                        'label' => 'Satisfecho',
-                        'value' => (int) ($satisfaction['satisfied'] ?? 0),
-                        'percentage' => (float) ($satisfaction['satisfied_percentage'] ?? 0.0),
-                        'color' => '#4472C4',
-                    ],
-                    [
-                        'label' => 'Neutro',
-                        'value' => (int) ($satisfaction['neutral'] ?? 0),
-                        'percentage' => (float) ($satisfaction['neutral_percentage'] ?? 0.0),
-                        'color' => '#ED7D31',
-                    ],
-                    [
-                        'label' => 'Insatisfecho',
-                        'value' => (int) ($satisfaction['dissatisfied'] ?? 0),
-                        'percentage' => (float) ($satisfaction['dissatisfied_percentage'] ?? 0.0),
-                        'color' => '#A5A5A5',
-                    ],
-                ],
+                'items' => $items,
             ];
         }
 

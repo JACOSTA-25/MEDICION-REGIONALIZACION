@@ -2,14 +2,21 @@ import React from 'react';
 
 import { downloadRowsAsExcel, formatNumber, formatPercentage } from '../utils/exportar.js';
 
+const LEVEL_COLUMNS = [
+    { key: 'very_satisfied_answers', label: 'Muy satisfecho' },
+    { key: 'satisfied_level_answers', label: 'Satisfecho' },
+    { key: 'acceptable_answers', label: 'Aceptable' },
+    { key: 'dissatisfied_level_answers', label: 'Insatisfecho' },
+    { key: 'very_dissatisfied_answers', label: 'Muy insatisfecho' },
+];
+
 const EXPORT_COLUMNS = [
     { key: 'name', label: 'Nombre' },
     { key: 'surveys', label: 'Encuestas' },
-    { key: 'satisfaction_percentage', label: '% Satisfaccion' },
+    { key: 'satisfaction_percentage', label: 'Indicador' },
+    { key: 'satisfaction_level', label: 'Nivel' },
     { key: 'average_score', label: 'Promedio' },
-    { key: 'satisfied_answers', label: 'Positivas' },
-    { key: 'neutral_answers', label: 'Neutras' },
-    { key: 'dissatisfied_answers', label: 'Negativas' },
+    ...LEVEL_COLUMNS.map(({ key, label }) => ({ key, label })),
 ];
 
 export default function TablaConsolidada({ rows, etiquetaEntidad, encuestasMinimas }) {
@@ -17,10 +24,9 @@ export default function TablaConsolidada({ rows, etiquetaEntidad, encuestasMinim
         name: row.name,
         surveys: row.surveys,
         satisfaction_percentage: `${Number(row.satisfaction_percentage ?? 0).toFixed(2)}%`,
+        satisfaction_level: row.satisfaction_level ?? '',
         average_score: Number(row.average_score ?? 0).toFixed(2),
-        satisfied_answers: row.satisfied_answers,
-        neutral_answers: row.neutral_answers,
-        dissatisfied_answers: row.dissatisfied_answers,
+        ...Object.fromEntries(LEVEL_COLUMNS.map(({ key }) => [key, row[key] ?? 0])),
     }));
 
     return (
@@ -28,7 +34,7 @@ export default function TablaConsolidada({ rows, etiquetaEntidad, encuestasMinim
             <div className="ms-statistics-table-header">
                 <div>
                     <h2>Tabla consolidada</h2>
-                    <p>Detalle por {etiquetaEntidad.toLowerCase()} con volumen, promedio y distribucion de satisfaccion.</p>
+                    <p>Detalle por {etiquetaEntidad.toLowerCase()} con volumen, indicador ponderado, nivel y respuestas por nivel (formula de la sede principal).</p>
                 </div>
 
                 <button
@@ -50,27 +56,25 @@ export default function TablaConsolidada({ rows, etiquetaEntidad, encuestasMinim
                         <tr>
                             <th>{etiquetaEntidad}</th>
                             <th>Encuestas</th>
-                            <th>% Satisfaccion</th>
+                            <th>Indicador</th>
+                            <th>Nivel</th>
                             <th>Promedio</th>
-                            <th>Positivas</th>
-                            <th>Neutras</th>
-                            <th>Negativas</th>
+                            {LEVEL_COLUMNS.map(({ key, label }) => <th key={key}>{label}</th>)}
                         </tr>
                     </thead>
                     <tbody>
                         {rows.length === 0 ? (
                             <tr>
-                                <td colSpan="7">Sin registros para el periodo seleccionado.</td>
+                                <td colSpan="10">Sin registros para el periodo seleccionado.</td>
                             </tr>
                         ) : rows.map((row) => (
                             <tr key={`${row.id ?? 'null'}-${row.name}`}>
                                 <td>{row.name}</td>
                                 <td>{formatNumber(row.surveys)}</td>
                                 <td>{formatPercentage(row.satisfaction_percentage)}</td>
+                                <td>{row.satisfaction_level}</td>
                                 <td>{Number(row.average_score ?? 0).toFixed(2)}</td>
-                                <td>{formatNumber(row.satisfied_answers)}</td>
-                                <td>{formatNumber(row.neutral_answers)}</td>
-                                <td>{formatNumber(row.dissatisfied_answers)}</td>
+                                {LEVEL_COLUMNS.map(({ key }) => <td key={key}>{formatNumber(row[key] ?? 0)}</td>)}
                             </tr>
                         ))}
                     </tbody>

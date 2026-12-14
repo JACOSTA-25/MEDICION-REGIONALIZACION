@@ -115,13 +115,25 @@ class ReportesEstadisticosTest extends TestCase
         $this->assertSame(2, $programRows[$programa->nombre]['encuestas']);
         $this->assertSame(1, $programRows['Sin programa']['encuestas']);
 
-        $this->assertEquals(60.0, $report['indicators']['global']['satisfaction_percentage']);
+        // Formula del Excel: cada pregunta suma 10 puntos sobre 3 x 5 = 15 posibles.
+        $this->assertEquals(66.67, $questionOne['indicator_percentage']);
+        $this->assertSame('Aceptable', $questionOne['indicator_level']);
+        $this->assertEquals(66.67, $report['indicators']['global']['satisfaction_percentage']);
+        $this->assertSame('Aceptable', $report['indicators']['global']['satisfaction_level']);
         $this->assertSame('Promedio general', $report['tables']['measurement_consolidated']['summary']['label']);
         $this->assertEquals(1.8, $report['tables']['measurement_consolidated']['summary']['usuarios_satisfechos']);
         $this->assertEquals(0.4, $report['tables']['measurement_consolidated']['summary']['usuarios_neutros']);
         $this->assertEquals(0.8, $report['tables']['measurement_consolidated']['summary']['usuarios_insatisfechos']);
         $this->assertEquals(3.0, $report['tables']['measurement_consolidated']['summary']['total']);
-        $this->assertEquals(60.0, $report['tables']['measurement_consolidated']['summary']['indicador_porcentaje']);
+        $this->assertEquals(66.67, $report['tables']['measurement_consolidated']['summary']['indicador_porcentaje']);
+        $this->assertSame('Aceptable', $report['tables']['measurement_consolidated']['summary']['nivel']);
+
+        $consolidatedOne = $report['tables']['measurement_consolidated']['rows'][0];
+        $this->assertSame(1, $consolidatedOne['usuarios_muy_satisfechos']);
+        $this->assertSame(1, $consolidatedOne['usuarios_satisfechos_nivel']);
+        $this->assertSame(0, $consolidatedOne['usuarios_aceptable']);
+        $this->assertSame(0, $consolidatedOne['usuarios_insatisfechos_nivel']);
+        $this->assertSame(1, $consolidatedOne['usuarios_muy_insatisfechos']);
 
         $processFiltered = $service->generate('process', '2026-01-01', '2026-01-31', $serviceA->id_proceso);
         $this->assertSame(2, $processFiltered['totals']['survey_count']);
@@ -316,11 +328,11 @@ class ReportesEstadisticosTest extends TestCase
                 $generalHtml
             );
             $this->assertStringContainsString(
-                'se concluye que el proceso '.$processName.' presenta un nivel de satisfaccion general del 100%',
+                'se concluye que el proceso '.$processName.' presenta un nivel de satisfaccion general del 80%',
                 $processHtml
             );
             $this->assertStringContainsString(
-                'se concluye que la dependencia '.$dependencyName.' presenta un nivel de satisfaccion general del 100%',
+                'se concluye que la dependencia '.$dependencyName.' presenta un nivel de satisfaccion general del 80%',
                 $dependencyHtml
             );
             $this->assertStringContainsString(

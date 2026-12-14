@@ -2,6 +2,7 @@
 
 namespace App\Services\Estadisticas;
 
+use App\Support\IndicadorSatisfaccion;
 use App\Models\Dependencia;
 use App\Models\Estamento;
 use App\Models\Programa;
@@ -424,6 +425,11 @@ class ServicioConsultaEstadisticas
             ->selectRaw("SUM({$neutralExpr}) as neutral_answers")
             ->selectRaw("SUM({$dissatisfiedExpr}) as dissatisfied_answers")
             ->selectRaw("SUM({$scoreExpr}) as score_sum")
+            ->selectRaw("SUM({$this->levelExpression(5)}) as level_5")
+            ->selectRaw("SUM({$this->levelExpression(4)}) as level_4")
+            ->selectRaw("SUM({$this->levelExpression(3)}) as level_3")
+            ->selectRaw("SUM({$this->levelExpression(2)}) as level_2")
+            ->selectRaw("SUM({$this->levelExpression(1)}) as level_1")
             ->groupBy('respuesta.'.$config['response_column'], 'entity.nombre')
             ->orderByDesc('surveys')
             ->orderBy('entity_name')
@@ -442,7 +448,13 @@ class ServicioConsultaEstadisticas
                 'satisfied_answers' => $satisfiedAnswers,
                 'neutral_answers' => (int) ($row->neutral_answers ?? 0),
                 'dissatisfied_answers' => (int) ($row->dissatisfied_answers ?? 0),
-                'satisfaction_percentage' => $this->percentage($satisfiedAnswers, $validAnswers),
+                'very_satisfied_answers' => (int) ($row->level_5 ?? 0),
+                'satisfied_level_answers' => (int) ($row->level_4 ?? 0),
+                'acceptable_answers' => (int) ($row->level_3 ?? 0),
+                'dissatisfied_level_answers' => (int) ($row->level_2 ?? 0),
+                'very_dissatisfied_answers' => (int) ($row->level_1 ?? 0),
+                'satisfaction_percentage' => $this->weightedIndicator($scoreSum, $validAnswers),
+                'satisfaction_level' => IndicadorSatisfaccion::nivel($this->weightedIndicator($scoreSum, $validAnswers)),
                 'average_score' => $validAnswers > 0
                     ? round($scoreSum / $validAnswers, 2)
                     : 0.0,
@@ -474,7 +486,8 @@ class ServicioConsultaEstadisticas
         return [
             'surveys' => (int) ($totals?->surveys ?? 0),
             'entities' => $rows->count(),
-            'satisfaction_percentage' => $this->percentage($satisfiedAnswers, $validAnswers),
+            'satisfaction_percentage' => $this->weightedIndicator($scoreSum, $validAnswers),
+                'satisfaction_level' => IndicadorSatisfaccion::nivel($this->weightedIndicator($scoreSum, $validAnswers)),
             'average_score' => $validAnswers > 0
                 ? round($scoreSum / $validAnswers, 2)
                 : 0.0,
@@ -606,6 +619,14 @@ class ServicioConsultaEstadisticas
         };
     }
 
+    private function levelExpression(int $level): string
+    {
+        return implode(' + ', array_map(
+            static fn (string $column): string => "CASE WHEN respuesta.{$column} = {$level} THEN 1 ELSE 0 END",
+            self::QUESTION_COLUMNS
+        ));
+    }
+
     private function rowExpression(string $type): string
     {
         $parts = [];
@@ -622,6 +643,14 @@ class ServicioConsultaEstadisticas
         }
 
         return implode(' + ', $parts);
+    }
+
+    /**
+     * Indicador ponderado de la sede principal: suma(respuesta x nivel) / (respuestas x 5) x 100.
+     */
+    private function weightedIndicator(int $scoreSum, int $validAnswers): float
+    {
+        return IndicadorSatisfaccion::porcentaje($scoreSum, $validAnswers);
     }
 
     private function percentage(int|float $value, int|float $total): float

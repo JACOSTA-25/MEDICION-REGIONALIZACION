@@ -15,9 +15,9 @@ export default function ContadoresEstadisticos({ counters, etiquetaEntidad }) {
             help: 'Cantidad de elementos visibles en la comparativa del nivel actual.',
         },
         {
-            label: 'Satisfaccion global',
+            label: 'Indicador de satisfaccion',
             value: formatPercentage(counters.satisfaction_percentage),
-            help: 'Porcentaje de respuestas positivas frente al total valido.',
+            help: `Nivel ${counters.satisfaction_level ?? ''}. Promedio ponderado: suma de calificaciones / (respuestas x 5).`,
         },
         {
             label: 'Promedio general',

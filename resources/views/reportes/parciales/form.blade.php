@@ -245,11 +245,12 @@
                         <div class="ms-stat-card ms-stat-card-compact">
                             <span class="ms-stat-label">Indicador global</span>
                             <strong>{{ $report['indicators']['global']['satisfaction_percentage'] }}%</strong>
-                            <small>Promedio de usuarios satisfechos entre las 5 dimensiones</small>
+                            <small>Nivel: {{ $report['indicators']['global']['satisfaction_level'] ?? '' }}</small>
+                            <small>Promedio del indicador ponderado de las 5 preguntas</small>
                         </div>
 
                         <div class="ms-stat-card ms-stat-card-compact">
-                            <span class="ms-stat-label">Satisfaccion total</span>
+                            <span class="ms-stat-label">Respuestas favorables (4 y 5)</span>
                             <strong>{{ $report['indicators']['global']['satisfaction_answer_percentage'] }}%</strong>
                             <small>Sobre el total de respuestas registradas</small>
                         </div>
@@ -384,7 +385,7 @@
                                         <th>Regular</th>
                                         <th>Bueno</th>
                                         <th>Excelente</th>
-                                        <th>% Satisfechos</th>
+                                        <th>Indicador</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -400,7 +401,7 @@
                                                     <span>{{ $frequency['percentage'] }}%</span>
                                                 </td>
                                             @endforeach
-                                            <td>{{ $question['satisfaction']['satisfied_percentage'] }}%</td>
+                                            <td>{{ $question['indicator_percentage'] }}%</td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -424,31 +425,38 @@
                                 <thead>
                                     <tr>
                                         <th>Pregunta</th>
+                                        <th>Muy satisfechos</th>
                                         <th>Satisfechos</th>
-                                        <th>Neutros</th>
+                                        <th>Aceptable</th>
                                         <th>Insatisfechos</th>
+                                        <th>Muy insatisfechos</th>
                                         <th>Total encuestados</th>
-                                        <th>% Satisfechos</th>
+                                        <th>Indicador</th>
+                                        <th>Nivel</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     @foreach (($report['tables']['measurement_consolidated']['rows'] ?? []) as $row)
                                         <tr>
                                             <td>{{ $row['categoria'] }}</td>
-                                            <td>{{ $row['usuarios_satisfechos'] }}</td>
-                                            <td>{{ $row['usuarios_neutros'] }}</td>
-                                            <td>{{ $row['usuarios_insatisfechos'] }}</td>
+                                            <td>{{ $row['usuarios_muy_satisfechos'] }}</td>
+                                            <td>{{ $row['usuarios_satisfechos_nivel'] }}</td>
+                                            <td>{{ $row['usuarios_aceptable'] }}</td>
+                                            <td>{{ $row['usuarios_insatisfechos_nivel'] }}</td>
+                                            <td>{{ $row['usuarios_muy_insatisfechos'] }}</td>
                                             <td>{{ $row['total'] }}</td>
                                             <td>{{ $row['indicador_porcentaje'] }}%</td>
+                                            <td>{{ $row['nivel'] }}</td>
                                         </tr>
                                     @endforeach
                                     <tr>
                                         <td><strong>{{ $report['tables']['measurement_consolidated']['summary']['label'] ?? 'Promedio general' }}</strong></td>
-                                        <td><strong>{{ $report['tables']['measurement_consolidated']['summary']['usuarios_satisfechos'] ?? 0 }}</strong></td>
-                                        <td><strong>{{ $report['tables']['measurement_consolidated']['summary']['usuarios_neutros'] ?? 0 }}</strong></td>
-                                        <td><strong>{{ $report['tables']['measurement_consolidated']['summary']['usuarios_insatisfechos'] ?? 0 }}</strong></td>
+                                        @foreach (['usuarios_muy_satisfechos', 'usuarios_satisfechos_nivel', 'usuarios_aceptable', 'usuarios_insatisfechos_nivel', 'usuarios_muy_insatisfechos'] as $summaryKey)
+                                            <td><strong>{{ $report['tables']['measurement_consolidated']['summary'][$summaryKey] ?? 0 }}</strong></td>
+                                        @endforeach
                                         <td><strong>{{ $report['tables']['measurement_consolidated']['summary']['total'] ?? 0 }}</strong></td>
                                         <td><strong>{{ $report['tables']['measurement_consolidated']['summary']['indicador_porcentaje'] ?? 0 }}%</strong></td>
+                                        <td><strong>{{ $report['tables']['measurement_consolidated']['summary']['nivel'] ?? '' }}</strong></td>
                                     </tr>
                                 </tbody>
                             </table>
