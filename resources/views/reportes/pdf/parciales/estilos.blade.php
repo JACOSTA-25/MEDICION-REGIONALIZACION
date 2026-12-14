@@ -134,15 +134,15 @@
 
     th,
     td {
-        border: 1px solid #d1d5db;
+        border: 1px solid #c9dde1;
         padding: 5px 6px;
         vertical-align: top;
         font-size: 11px;
     }
 
     th {
-        background: #4583ff;
-        color: #111827;
+        background: #01616c;
+        color: #ffffff;
         font-weight: 700;
         text-align: left;
     }
@@ -268,6 +268,10 @@
         width: 100%;
         margin: 0 auto;
         table-layout: fixed;
+    }
+
+    .consolidated-table tr:last-child td {
+        background: #e8f4f6;
     }
 
     .consolidated-table th,

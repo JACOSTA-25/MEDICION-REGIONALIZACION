@@ -137,7 +137,7 @@ class ServicioImagenesGraficosPdf
                     $diameter,
                     (int) round($start),
                     (int) round($end),
-                    $this->allocateHexColor($image, (string) ($item['color'] ?? '#2563EB')),
+                    $this->allocateHexColor($image, (string) ($item['color'] ?? '#01616C')),
                     IMG_ARC_PIE
                 );
 
@@ -179,7 +179,7 @@ class ServicioImagenesGraficosPdf
                 break;
             }
 
-            $color = $this->allocateHexColor($image, (string) ($item['color'] ?? '#2563EB'));
+            $color = $this->allocateHexColor($image, (string) ($item['color'] ?? '#01616C'));
             imagefilledrectangle(
                 $image,
                 $legendX,
@@ -452,7 +452,7 @@ class ServicioImagenesGraficosPdf
                 $barTop,
                 $barStart + $barWidth,
                 $barBottom,
-                $this->allocateHexColor($image, (string) ($item['color'] ?? '#1D4ED8'))
+                $this->allocateHexColor($image, (string) ($item['color'] ?? '#01616C'))
             );
 
             $valueLabel = sprintf(
@@ -577,7 +577,7 @@ class ServicioImagenesGraficosPdf
                 $x = (int) round($left + ($index * $step) + (($step - $barWidth) / 2));
                 $y = (int) round($baseY - $barHeight);
 
-                $fill = $this->allocateHexColor($image, (string) ($item['color'] ?? '#2563EB'));
+                $fill = $this->allocateHexColor($image, (string) ($item['color'] ?? '#01616C'));
                 imagefilledrectangle($image, $x, $y, $x + $barWidth, $baseY - 1, $fill);
 
                 $valueText = rtrim(rtrim(number_format($value, 2, '.', ''), '0'), '.').'%';

@@ -32,17 +32,18 @@ class ServicioReportes
         5 => '#92D050',
     ];
 
+    // Paleta institucional (verde azulado, cian, naranja y tonos derivados) para todas las graficas.
     private const PIE_COLORS = [
-        '#2563EB',
-        '#059669',
-        '#EA580C',
-        '#7C3AED',
-        '#DC2626',
-        '#0891B2',
-        '#CA8A04',
-        '#4338CA',
-        '#BE123C',
-        '#0D9488',
+        '#01616C',
+        '#29B1CC',
+        '#F5A538',
+        '#047D8B',
+        '#CC5E50',
+        '#7FC8D6',
+        '#054F59',
+        '#F7C27A',
+        '#5B6770',
+        '#A9D3D9',
     ];
 
     private const QUESTION_DIMENSIONS = [
@@ -245,7 +246,7 @@ class ServicioReportes
                 'services' => $this->buildHorizontalBarChart(
                     'Servicios atendidos',
                     $serviceChartRows,
-                    '#1D4ED8'
+                    '#01616C'
                 ),
                 'question_results' => $this->buildQuestionCharts($questionStats),
                 'satisfaction_by_dimension' => $this->buildVerticalBarChart(
@@ -916,7 +917,7 @@ class ServicioReportes
                 static fn (array $row): array => [
                     'label' => $row['label'],
                     'value' => (float) $row['value'],
-                    'color' => '#2563EB',
+                    'color' => '#29B1CC',
                 ],
                 $rows
             )),
