@@ -32,17 +32,18 @@ class ServicioReportes
         5 => '#92D050',
     ];
 
+    // Paleta institucional (verde azulado, cian, naranja y tonos derivados) para todas las graficas.
     private const PIE_COLORS = [
-        '#2563EB',
-        '#059669',
-        '#EA580C',
-        '#7C3AED',
-        '#DC2626',
-        '#0891B2',
-        '#CA8A04',
-        '#4338CA',
-        '#BE123C',
-        '#0D9488',
+        '#01616C',
+        '#29B1CC',
+        '#F5A538',
+        '#047D8B',
+        '#CC5E50',
+        '#7FC8D6',
+        '#054F59',
+        '#F7C27A',
+        '#5B6770',
+        '#A9D3D9',
     ];
 
     private const QUESTION_DIMENSIONS = [
@@ -245,7 +246,7 @@ class ServicioReportes
                 'services' => $this->buildHorizontalBarChart(
                     'Servicios atendidos',
                     $serviceChartRows,
-                    '#1D4ED8'
+                    '#01616C'
                 ),
                 'question_results' => $this->buildQuestionCharts($questionStats),
                 'satisfaction_by_dimension' => $this->buildVerticalBarChart(
@@ -255,13 +256,19 @@ class ServicioReportes
                         'value' => $row['indicador_porcentaje'],
                     ], $satisfactionByQuestion)
                 ),
-                'satisfied_users_percentage' => $this->buildVerticalBarChart(
-                    'Indicador de satisfaccion por categoria',
-                    array_map(static fn (array $row): array => [
-                        'label' => self::QUESTION_DIMENSIONS[$row['question_number']],
-                        'value' => $row['indicador_porcentaje'],
-                    ], $measurementConsolidated['rows'])
-                ),
+                'satisfied_users_percentage' => [
+                    ...$this->buildVerticalBarChart(
+                        'Indicador de satisfaccion por categoria',
+                        array_map(static fn (array $row): array => [
+                            'label' => self::QUESTION_DIMENSIONS[$row['question_number']],
+                            'value' => $row['indicador_porcentaje'],
+                        ], $measurementConsolidated['rows'])
+                    ),
+                    'summary' => [
+                        'label' => 'Promedio general',
+                        'value' => (float) $measurementConsolidated['summary']['indicador_porcentaje'],
+                    ],
+                ],
             ],
             'observations' => $observations,
         ];
@@ -910,7 +917,7 @@ class ServicioReportes
                 static fn (array $row): array => [
                     'label' => $row['label'],
                     'value' => (float) $row['value'],
-                    'color' => '#2563EB',
+                    'color' => '#29B1CC',
                 ],
                 $rows
             )),
@@ -958,11 +965,11 @@ class ServicioReportes
         foreach ($questionStats as $question) {
             // Cinco niveles, como el grafico de cada pregunta en el Excel.
             $levels = [
-                5 => ['Muy satisfecho', '#4472C4'],
-                4 => ['Satisfecho', '#ED7D31'],
-                3 => ['Aceptable', '#A5A5A5'],
-                2 => ['Insatisfecho', '#FFC000'],
-                1 => ['Muy insatisfecho', '#5B9BD5'],
+                5 => ['Muy satisfecho', '#01616C'],
+                4 => ['Satisfecho', '#29B1CC'],
+                3 => ['Aceptable', '#F5A538'],
+                2 => ['Insatisfecho', '#E07B45'],
+                1 => ['Muy insatisfecho', '#B5413A'],
             ];
             $items = [];
 
@@ -981,6 +988,9 @@ class ServicioReportes
                 'title' => $question['dimension'],
                 'subtitle' => 'Pregunta '.$question['number'],
                 'items' => $items,
+                'indicator' => (float) ($question['indicator_percentage'] ?? 0.0),
+                'level' => (string) ($question['indicator_level'] ?? ''),
+                'total' => (int) ($question['valid_responses'] ?? 0),
             ];
         }
 
